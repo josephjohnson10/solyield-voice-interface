@@ -50,13 +50,14 @@ export const ModelManagerBar: React.FC<ModelManagerBarProps> = ({
     };
   }, []);
 
+  // Exact decimal MB sizes matching evaluation/benchmark.json targets (<150 MB preferred / <300 MB reference)
   const packSizeMb =
     asrPackId === 'whisper-tiny.en'
-      ? 41.5
+      ? 43.5
       : asrPackId === 'distil-small.en'
-        ? 166.7
-        : 75.4;
-  const ttsSizeMb = 83.6; // Kokoro q8f16 (82.05 MiB) + 3 voices (1.5 MiB)
+        ? 174.7
+        : 79.0;
+  const ttsSizeMb = 87.6; // Kokoro q8f16 (86.0 MB) + 3 voices (1.6 MB)
   const vadSizeMb = 0.6;
   const totalPackMb = Math.round((packSizeMb + ttsSizeMb + vadSizeMb) * 10) / 10;
 
@@ -149,7 +150,7 @@ export const ModelManagerBar: React.FC<ModelManagerBarProps> = ({
         </span>
         <span className={`badge ${totalPackMb <= 150 ? 'badge-green' : 'badge-slate'}`}>
           <HardDrive size={13} />
-          Active Pack Footprint: {totalPackMb} MiB (
+          Active Pack Footprint: {totalPackMb} MB (
           {totalPackMb <= 150 ? '<150 MB preferred' : '<300 MB reference'})
         </span>
         {heapMb !== null && (

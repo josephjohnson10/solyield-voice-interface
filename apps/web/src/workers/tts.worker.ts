@@ -25,8 +25,8 @@ const KOKORO_SR = 24000;
 let ttsModel: any = null;
 let activeBackend: 'webgpu' | 'wasm' = 'wasm';
 const voiceCache = new Map<string, Float32Array>();
-let activeRequestId: string | null = null;
-let cancelledRequestId: string | null = null;
+let synthGeneration = 0;
+let workQueue: Promise<void> = Promise.resolve();
 
 async function ensureModelLoaded(): Promise<{ coldStartMs: number; backend: 'webgpu' | 'wasm' }> {
   if (ttsModel) return { coldStartMs: 0, backend: activeBackend };
@@ -67,126 +67,143 @@ function concatFloat32(arrays: Float32Array[]): Float32Array {
   return out;
 }
 
+async function runSynthesizeJob(id: string, payload: any, myGen: number): Promise<void> {
+  const rawText = String(payload?.text ?? '').trim();
+  if (!rawText) {
+    throw new Error('Cannot synthesize empty text.');
+  }
+  if (myGen !== synthGeneration) {
+    throw new Error('Synthesis cancelled');
+  }
+
+  const voiceId = String(payload?.voice ?? 'af_heart');
+  const speed = Math.max(0.6, Math.min(1.6, Number(payload?.speed ?? 1.0)));
+  const domain = (payload?.domain ?? 'solar') as DomainName;
+  const isBritish = voiceId.startsWith('b');
+
+  const tStart = performance.now();
+  await ensureModelLoaded();
+  const voiceEmbeddings = await loadVoice(voiceId);
+
+  const { normalizedText } = normalizeTextForSpeech(rawText, { domain });
+  const chunks = splitTextIntoSpeechChunks(normalizedText, 135);
+
+  const waveformParts: Float32Array[] = [];
+  const phonemeParts: string[] = [];
+  let timeToFirstAudioMs = 0;
+
+  for (let i = 0; i < chunks.length; i++) {
+    if (myGen !== synthGeneration) {
+      throw new Error('Synthesis cancelled');
+    }
+
+    const chunkText = chunks[i];
+    const ipa = phonemizeEnglishToKokoroIpa(chunkText, { british: isBritish });
+    const tokenIds = tokenizeKokoroPhonemes(ipa);
+    const styleSlice = selectKokoroStyleSlice(voiceEmbeddings, tokenIds.length);
+
+    const out = await ttsModel({
+      input_ids: new Tensor('int64', BigInt64Array.from(tokenIds.map(BigInt)), [1, tokenIds.length]),
+      style: new Tensor('float32', styleSlice, [1, 256]),
+      speed: new Tensor('float32', new Float32Array([speed]), [1]),
+    });
+
+    if (myGen !== synthGeneration) {
+      throw new Error('Synthesis cancelled');
+    }
+
+    const chunkAudio = new Float32Array(out.waveform.data as Float32Array);
+    waveformParts.push(chunkAudio);
+    phonemeParts.push(ipa);
+
+    const elapsedMs = Math.round(performance.now() - tStart);
+    if (i === 0) {
+      timeToFirstAudioMs = elapsedMs;
+    }
+
+    const chunkEvent: AudioChunkEvent = {
+      chunkIndex: i,
+      totalChunks: chunks.length,
+      text: chunkText,
+      normalizedText: chunkText,
+      phonemes: ipa,
+      audio: chunkAudio,
+      sampleRate: KOKORO_SR,
+      elapsedMs,
+    };
+
+    self.postMessage(
+      { id, type: 'chunk', chunk: chunkEvent },
+      { transfer: [chunkEvent.audio.buffer.slice(0)] } as any,
+    );
+  }
+
+  const fullAudio = concatFloat32(waveformParts);
+  const totalSynthesisMs = Math.round(performance.now() - tStart);
+  const durationMs = Math.round((fullAudio.length / KOKORO_SR) * 1000);
+
+  const result: AudioResult = {
+    audio: fullAudio,
+    sampleRate: KOKORO_SR,
+    originalText: rawText,
+    normalizedText,
+    phonemes: phonemeParts.join(' '),
+    timeToFirstAudioMs,
+    totalSynthesisMs,
+    durationMs,
+    chunksCount: chunks.length,
+  };
+
+  self.postMessage({ id, ok: true, result }, { transfer: [result.audio.buffer] } as any);
+}
+
 self.onmessage = async (event: MessageEvent) => {
   const { id, type, payload } = event.data ?? {};
   try {
     if (type === 'init') {
-      const { coldStartMs, backend } = await ensureModelLoaded();
-      const voice = payload?.voice ?? 'af_heart';
-      await loadVoice(voice);
-      self.postMessage({ id, ok: true, result: { coldStartMs, backend, modelId: KOKORO_REPO } });
+      await (workQueue = workQueue.then(async () => {
+        const { coldStartMs, backend } = await ensureModelLoaded();
+        const voice = payload?.voice ?? 'af_heart';
+        await loadVoice(voice);
+        self.postMessage({ id, ok: true, result: { coldStartMs, backend, modelId: KOKORO_REPO } });
+      }));
       return;
     }
 
     if (type === 'cancel') {
-      cancelledRequestId = activeRequestId;
+      synthGeneration++;
       self.postMessage({ id, ok: true, result: true });
       return;
     }
 
     if (type === 'synthesize') {
-      const rawText = String(payload?.text ?? '').trim();
-      if (!rawText) {
-        throw new Error('Cannot synthesize empty text.');
-      }
-
-      activeRequestId = id;
-      cancelledRequestId = null;
-
-      const voiceId = String(payload?.voice ?? 'af_heart');
-      const speed = Math.max(0.6, Math.min(1.6, Number(payload?.speed ?? 1.0)));
-      const domain = (payload?.domain ?? 'solar') as DomainName;
-      const isBritish = voiceId.startsWith('b');
-
-      const tStart = performance.now();
-      await ensureModelLoaded();
-      const voiceEmbeddings = await loadVoice(voiceId);
-
-      const { normalizedText } = normalizeTextForSpeech(rawText, { domain });
-      const chunks = splitTextIntoSpeechChunks(normalizedText, 135);
-
-      const waveformParts: Float32Array[] = [];
-      const phonemeParts: string[] = [];
-      let timeToFirstAudioMs = 0;
-
-      for (let i = 0; i < chunks.length; i++) {
-        if (cancelledRequestId === id) {
-          throw new Error('Synthesis cancelled');
-        }
-
-        const chunkText = chunks[i];
-        const ipa = phonemizeEnglishToKokoroIpa(chunkText, { british: isBritish });
-        const tokenIds = tokenizeKokoroPhonemes(ipa);
-        const styleSlice = selectKokoroStyleSlice(voiceEmbeddings, tokenIds.length);
-
-        const out = await ttsModel({
-          input_ids: new Tensor('int64', BigInt64Array.from(tokenIds.map(BigInt)), [1, tokenIds.length]),
-          style: new Tensor('float32', styleSlice, [1, 256]),
-          speed: new Tensor('float32', new Float32Array([speed]), [1]),
+      const myGen = ++synthGeneration;
+      workQueue = workQueue
+        .catch(() => {})
+        .then(() => runSynthesizeJob(id, payload, myGen))
+        .catch((err: any) => {
+          self.postMessage({
+            id,
+            ok: false,
+            error: err?.message ?? String(err),
+          });
         });
-
-        if (cancelledRequestId === id) {
-          throw new Error('Synthesis cancelled');
-        }
-
-        const chunkAudio = new Float32Array(out.waveform.data as Float32Array);
-        waveformParts.push(chunkAudio);
-        phonemeParts.push(ipa);
-
-        const elapsedMs = Math.round(performance.now() - tStart);
-        if (i === 0) {
-          timeToFirstAudioMs = elapsedMs;
-        }
-
-        const chunkEvent: AudioChunkEvent = {
-          chunkIndex: i,
-          totalChunks: chunks.length,
-          text: chunkText,
-          normalizedText: chunkText,
-          phonemes: ipa,
-          audio: chunkAudio,
-          sampleRate: KOKORO_SR,
-          elapsedMs,
-        };
-
-        self.postMessage(
-          { id, type: 'chunk', chunk: chunkEvent },
-          { transfer: [chunkEvent.audio.buffer.slice(0)] } as any,
-        );
-      }
-
-      const fullAudio = concatFloat32(waveformParts);
-      const totalSynthesisMs = Math.round(performance.now() - tStart);
-      const durationMs = Math.round((fullAudio.length / KOKORO_SR) * 1000);
-
-      const result: AudioResult = {
-        audio: fullAudio,
-        sampleRate: KOKORO_SR,
-        originalText: rawText,
-        normalizedText,
-        phonemes: phonemeParts.join(' '),
-        timeToFirstAudioMs,
-        totalSynthesisMs,
-        durationMs,
-        chunksCount: chunks.length,
-      };
-
-      activeRequestId = null;
-      self.postMessage({ id, ok: true, result }, { transfer: [result.audio.buffer] } as any);
       return;
     }
 
     if (type === 'dispose') {
-      if (ttsModel?.dispose) await ttsModel.dispose();
-      ttsModel = null;
-      voiceCache.clear();
-      self.postMessage({ id, ok: true, result: true });
+      synthGeneration++;
+      await (workQueue = workQueue.catch(() => {}).then(async () => {
+        if (ttsModel?.dispose) await ttsModel.dispose();
+        ttsModel = null;
+        voiceCache.clear();
+        self.postMessage({ id, ok: true, result: true });
+      }));
       return;
     }
 
     throw new Error(`Unknown TTS worker message type: ${String(type)}`);
   } catch (err: any) {
-    activeRequestId = null;
     self.postMessage({
       id,
       ok: false,

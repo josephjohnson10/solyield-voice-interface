@@ -19,12 +19,13 @@ describe('Context-Gated Domain Adaptation', () => {
     expect(kwh.adaptedText).toContain('derating');
 
     const bess = applyDomainAdaptation(
-      'Battery b e s s zero seven is charging at 5kW. Also BESS0, 7 on MPPT2.',
+      'Battery b e s s zero seven is charging at 5kW. Also BESS0, 7 and BESS-0-7 on MPPT2.',
       { domain: 'battery' },
     );
     expect(bess.adaptedText).toContain('BESS');
     expect(bess.adaptedText).toContain('5 kW');
     expect(bess.adaptedText).toContain('BESS-07');
+    expect(bess.adaptedText).not.toContain('BESS-0-7');
 
     const mppt2 = applyDomainAdaptation('On MPPT2 string 1 reads 650 volts DC.', {
       domain: 'electrical',
@@ -72,5 +73,26 @@ describe('Context-Gated Domain Adaptation', () => {
     const prompt = buildDomainPrompt({ domain: 'solar', protectedTerms: ['PV-1024', 'MPPT'] });
     expect(prompt).toContain('PV-1024');
     expect(prompt).toContain('MPPT');
+  });
+
+  it('preserves sentence-initial capitalization and normalizes billing rupees & compact service times', () => {
+    const t02 = applyDomainAdaptation('Inverter 3 is rated at 25 kW.', {
+      domain: 'solar',
+      protectedTerms: ['PV', 'MPPT', 'kWh', 'kW', 'inverter'],
+    });
+    expect(t02.adaptedText).toBe('Inverter 3 is rated at 25 kW.');
+    expect(t02.appliedCorrections.some((c) => c.rule === 'protected_case:inverter')).toBe(false);
+
+    const t07 = applyDomainAdaptation('Invoice, 12,500 rupees. Discount, 15%, not 50%.', {
+      domain: 'billing',
+      protectedTerms: ['INR'],
+    });
+    expect(t07.adaptedText).toContain('INR 12,500');
+
+    const t09 = applyDomainAdaptation('Inspection for SY-006. 12th of January, 2027, 915 AM IST.', {
+      domain: 'service',
+      protectedTerms: ['IST'],
+    });
+    expect(t09.adaptedText).toContain('09:15 AM IST');
   });
 });

@@ -71,7 +71,7 @@ interface CorrectionRule {
   ruleName: string;
 }
 
-const compactDigits = (s: string) => s.replace(/[\s,]+/g, '');
+const compactDigits = (s: string) => s.replace(/[\s,-]+/g, '');
 
 /**
  * Strictly conservative, context-gated ASR post-processing rules.
@@ -105,31 +105,31 @@ const CONSERVATIVE_ASR_RULES: CorrectionRule[] = [
   },
   {
     ruleName: 'bess_id_spacing',
-    pattern: /\bBESS[\s-]*(\d(?:\s*[,\s]\s*\d){1,4})\b/gi,
+    pattern: /\bBESS[,\s-]*(\d(?:\s*[,-]?\s*\d){1,4})\b/gi,
     replacement: (_m, digits) => `BESS-${compactDigits(digits)}`,
     allowedDomains: ['battery', 'solar', 'electrical', 'service'],
   },
   {
     ruleName: 'pv_id_hyphen',
-    pattern: /\bP\.?\s*V\.?[\s-]*(\d(?:\s*\d){1,5})\b/gi,
+    pattern: /\bP\.?\s*V\.?[,\s-]*(\d(?:\s*[,-]?\s*\d){1,5})\b/gi,
     replacement: (_m, digits) => `PV-${compactDigits(digits)}`,
     allowedDomains: ['solar', 'electrical', 'service'],
   },
   {
     ruleName: 'sy_id_hyphen',
-    pattern: /\bS\.?\s*Y\.?[\s-]*(\d(?:\s*\d){1,5})\b/gi,
+    pattern: /\bS\.?\s*Y\.?[,\s-]*(\d(?:\s*[,-]?\s*\d){1,5})\b/gi,
     replacement: (_m, digits) => `SY-${compactDigits(digits)}`,
     allowedDomains: ['service', 'solar'],
   },
   {
     ruleName: 'sg_cx_model_id',
-    pattern: /\bS\.?\s*G\.?\s*(\d(?:\s*\d){1,3})\s*C\.?\s*X\b/gi,
+    pattern: /\bS\.?\s*G\.?\s*(\d(?:\s*[,-]?\s*\d){1,3})\s*C\.?\s*X\b/gi,
     replacement: (_m, digits) => `SG${compactDigits(digits)}CX`,
     allowedDomains: ['solar', 'electrical', 'service'],
   },
   {
     ruleName: 'alarm_spaced_digits',
-    pattern: /\b(alarm|code|ticket)\s+(0(?:\s+\d){1,4})\b/gi,
+    pattern: /\b(alarm|code|ticket)\s+(0(?:\s*-?\s*\d){1,4})\b/gi,
     replacement: (_m, label, digits) => `${label} ${compactDigits(digits)}`,
     allowedDomains: ['solar', 'electrical', 'service', 'battery'],
   },
@@ -145,6 +145,18 @@ const CONSERVATIVE_ASR_RULES: CorrectionRule[] = [
     replacement: 'mA',
     allowedDomains: ['electrical', 'solar', 'battery'],
     requiresContextToken: /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|point)\b/i,
+  },
+  {
+    ruleName: 'billing_rupees_to_inr',
+    pattern: /\b(\d[\d,]*(?:\.\d+)?)\s+rupees\b/gi,
+    replacement: 'INR $1',
+    allowedDomains: ['billing', 'service'],
+  },
+  {
+    ruleName: 'service_compact_clock_time',
+    pattern: /\b(0?[1-9]|1[0-2])([0-5]\d)\s+(AM|PM)\b/gi,
+    replacement: (_m, hh, mm, ap) => `${hh.padStart(2, '0')}:${mm} ${ap.toUpperCase()}`,
+    allowedDomains: ['service', 'solar', 'battery', 'billing'],
   },
   {
     ruleName: 'unit_kvar_spacing',
@@ -309,11 +321,13 @@ export function applyDomainAdaptation(
     });
   }
 
-  // Apply explicit protectedTerms case-normalization when exact spaced/uncased spelling appears
+  // Apply explicit protectedTerms case-normalization when term carries deliberate uppercase/mixed casing
   if (context?.protectedTerms?.length) {
     for (const term of context.protectedTerms) {
       const clean = term.trim();
       if (clean.length < 2) continue;
+      // Skip all-lowercase generic words (e.g. "inverter") so sentence-initial capitalization isn't ruined
+      if (!/[A-Z]/.test(clean)) continue;
       // Only fix casing of exact alphabetic technical terms (never fabricate missing digits)
       if (/^[A-Za-z]{2,}$/.test(clean)) {
         const rx = new RegExp(`\\b${clean}\\b`, 'gi');

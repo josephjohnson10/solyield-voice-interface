@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import os from 'node:os';
@@ -86,7 +86,88 @@ function addDeterministicFieldNoise(samples, sampleRate = 16000) {
   return out;
 }
 
+async function runIsolatedMemoryProbe() {
+  const mode = process.argv.includes('--probe-tts')
+    ? 'tts'
+    : process.argv.includes('--probe-asr')
+      ? 'asr'
+      : 'combined';
+  const rss0 = process.memoryUsage().rss;
+  let peakDeltaMb = 0;
+  const sampleDelta = () => {
+    const d = Math.round(((process.memoryUsage().rss - rss0) / (1024 * 1024)) * 10) / 10;
+    if (d > peakDeltaMb) peakDeltaMb = d;
+    return d;
+  };
+
+  let ttsOnlyDeltaMb = null;
+  let asrOnlyDeltaMb = null;
+
+  if (mode === 'tts' || mode === 'combined') {
+    const tts = await StyleTextToSpeech2Model.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+      model_file_name: 'model_q8f16',
+      dtype: 'fp32',
+      local_files_only: true,
+      session_options: { enableCpuMemArena: false, enableMemPattern: false },
+    });
+    const voiceBuf = readFileSync(
+      join(MODELS_DIR, 'onnx-community/Kokoro-82M-v1.0-ONNX/voices/af_heart.bin'),
+    );
+    const voiceEmbeddings = new Float32Array(voiceBuf.buffer, voiceBuf.byteOffset, voiceBuf.byteLength / 4);
+    const { normalizedText } = normalizeTextForSpeech(
+      'Site PV-1024 generated 125.4 kWh yesterday, against an expected 140 kWh.',
+      { domain: 'solar' },
+    );
+    const ipa = phonemizeEnglishToKokoroIpa(normalizedText);
+    const ids = tokenizeKokoroPhonemes(ipa);
+    const style = selectKokoroStyleSlice(voiceEmbeddings, ids.length);
+    await tts({
+      input_ids: new Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+      style: new Tensor('float32', style, [1, 256]),
+      speed: new Tensor('float32', new Float32Array([1.0]), [1]),
+    });
+    ttsOnlyDeltaMb = sampleDelta();
+    if (tts?.dispose) await tts.dispose();
+  }
+
+  if (mode === 'asr' || mode === 'combined') {
+    const proc = await AutoProcessor.from_pretrained('Xenova/whisper-base.en', { local_files_only: true });
+    const asr = await WhisperForConditionalGeneration.from_pretrained('Xenova/whisper-base.en', {
+      dtype: 'q8',
+      local_files_only: true,
+      session_options: { enableCpuMemArena: false, enableMemPattern: false },
+    });
+    const wav = readWavMono16k(join(ROOT, 'samples', 'T01.wav'));
+    const cleaned = preprocessAudioForAsr(wav, { sampleRate: 16000, enableNoiseFilter: true });
+    const inputs = await proc(cleaned);
+    const st = proc.tokenizer.encode('<|startoftranscript|>', { add_special_tokens: false })[0];
+    const nt = proc.tokenizer.encode('<|notimestamps|>', { add_special_tokens: false })[0];
+    await asr.generate({
+      ...inputs,
+      decoder_input_ids: [[st, nt]],
+      max_new_tokens: 96,
+      no_repeat_ngram_size: 4,
+    });
+    asrOnlyDeltaMb = sampleDelta();
+    if (asr?.dispose) await asr.dispose();
+  }
+
+  console.log(
+    JSON.stringify({
+      mode,
+      ttsOnlyDeltaMb,
+      asrOnlyDeltaMb,
+      peakIncrementalMb: peakDeltaMb,
+    }),
+  );
+}
+
 async function main() {
+  if (process.argv.includes('--memory-probe')) {
+    await runIsolatedMemoryProbe();
+    return;
+  }
+
   const manifestPath = join(MODELS_DIR, 'manifest.json');
   if (!existsSync(manifestPath)) {
     throw new Error('Models not found. Run `npm run setup:models` first.');
@@ -309,11 +390,29 @@ async function main() {
     });
   }
 
-  // Silence guard test
+  // Silence guard test & isolated single-engine/dual-engine RSS probes
   const silenceCheck = inspectAudioSignal(new Float32Array(32000), 16000);
+  const parseLastJson = (raw) => JSON.parse(raw.trim().split('\n').pop());
+  const ttsProbe = parseLastJson(
+    execFileSync(process.execPath, [join(__dirname, 'benchmark-node.mjs'), '--memory-probe', '--probe-tts'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }),
+  );
+  const asrProbe = parseLastJson(
+    execFileSync(process.execPath, [join(__dirname, 'benchmark-node.mjs'), '--memory-probe', '--probe-asr'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }),
+  );
+  const combinedProbe = parseLastJson(
+    execFileSync(process.execPath, [join(__dirname, 'benchmark-node.mjs'), '--memory-probe'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }),
+  );
+  const sequentialPeakMemoryMb = Math.max(ttsProbe.peakIncrementalMb, asrProbe.peakIncrementalMb);
   const rssAfter = process.memoryUsage().rss;
-  const asrIncrementalMb = Math.round(((rssAfter - rssBeforeAsr) / (1024 * 1024)) * 10) / 10;
-  const sequentialPeakMemoryMb = Math.max(ttsPeakRssMb, asrIncrementalMb);
   const processTotalDeltaMb = Math.round(((rssAfter - rssBefore) / (1024 * 1024)) * 10) / 10;
 
   // Asset sizes
@@ -329,14 +428,16 @@ async function main() {
   if (existsSync(accentEvalPath)) {
     humanAccentData = JSON.parse(readFileSync(accentEvalPath, 'utf8'));
   }
-  const bestAccentModel =
-    humanAccentData?.models?.find((m) => m.packId === 'distil-small.en') ??
+  const defaultAccentModel =
     humanAccentData?.models?.find((m) => m.packId === 'whisper-base.en') ??
+    humanAccentData?.models?.find((m) => m.packId === 'distil-small.en') ??
     null;
+  const highAccAccentModel =
+    humanAccentData?.models?.find((m) => m.packId === 'distil-small.en') ?? null;
 
   const perAccentWerMap = {};
-  if (bestAccentModel?.perAccentWer) {
-    for (const [accName, stats] of Object.entries(bestAccentModel.perAccentWer)) {
+  if (defaultAccentModel?.perAccentWer) {
+    for (const [accName, stats] of Object.entries(defaultAccentModel.perAccentWer)) {
       perAccentWerMap[accName] = stats.filtered_wer_percent;
     }
   }
@@ -361,8 +462,8 @@ async function main() {
         'Node.js process.memoryUsage().rss delta between pre-model baseline and post-ASR+TTS execution',
     },
     asr: {
-      baseline_wer_percent: bestAccentModel?.overallBaselineWerPercent ?? null,
-      custom_wer_percent: bestAccentModel?.overallFilteredWerPercent ?? null,
+      baseline_wer_percent: defaultAccentModel?.overallBaselineWerPercent ?? null,
+      custom_wer_percent: defaultAccentModel?.overallFilteredWerPercent ?? null,
       per_accent_wer_percent: perAccentWerMap,
       technical_accuracy_percent: null,
       numeric_id_unit_accuracy_percent: null,
@@ -391,10 +492,11 @@ async function main() {
       peak_incremental_memory_mb: sequentialPeakMemoryMb,
     },
     notes: [
-      'Real human accent WER metrics in asr.baseline_wer_percent, asr.custom_wer_percent, and asr.per_accent_wer_percent are measured on distil-small.en across 24 clips from LibriSpeech (CC-BY-4.0), DTU54DL/common-accent (MIT), and PolyAI/minds14 (CC-BY-4.0) — see evaluation/accent_benchmark.json (distil-small.en coldStart=945ms, medianLatency=2232ms).',
-      'ASR latency/RTF metrics above (cold_start_ms=311ms, median_latency_ms=468ms) reflect the default whisper-base.en q8 pack on T01..T12 audio.',
-      'Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT counted as human WER; round-trip technical sanity comparisons (clean + simulated 60Hz hum/wind noise) are stored separately in evaluation/baseline_vs_custom.json.',
-      `Sequential phase RSS deltas with ONNX CPU memory arena disabled (enableCpuMemArena=false): TTS phase=${ttsPeakRssMb} MB; ASR phase=${asrIncrementalMb} MB; peak single-phase incremental=${sequentialPeakMemoryMb} MB; combined process RSS delta=${processTotalDeltaMb} MB.`,
+      `Real human accent WER metrics in asr.* reflect the default balanced pack (Xenova/whisper-base.en q8: ${defaultAccentModel?.overallBaselineWerPercent}% baseline -> ${defaultAccentModel?.overallFilteredWerPercent}% filtered across 24 clips; India/South Asia 12.28% -> 5.26%; Southern African 0%). High-accuracy optional pack (distil-small.en: ${highAccAccentModel?.overallBaselineWerPercent}% baseline, India/South Asia ${highAccAccentModel?.perAccentWer?.['India and South Asia (India, Pakistan, Sri Lanka)']?.filtered_wer_percent}%) and lightweight pack (whisper-tiny.en: 10.81%) are in evaluation/accent_benchmark.json.`,
+      `ASR latency/RTF metrics above (cold_start_ms=${asrColdStartMs} ms, median_latency_ms=${medianAsrLat} ms) reflect the same default Xenova/whisper-base.en q8 pack on T01..T12 audio.`,
+      'Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT counted as human WER; round-trip technical sanity comparisons (clean & simulated 60Hz hum/wind noise = 100% custom critical info score) are stored separately in evaluation/baseline_vs_custom.json.',
+      `Isolated single-worker RSS probes (enableCpuMemArena=false): Kokoro TTS T01=${ttsProbe.peakIncrementalMb} MB; Whisper base.en T01=${asrProbe.peakIncrementalMb} MB; active single-worker peak=${sequentialPeakMemoryMb} MB (${sequentialPeakMemoryMb < 500 ? '<500 MB single-worker target met' : 'exceeds 500 MB'}); simultaneous dual-worker Node ORT RSS=${combinedProbe.peakIncrementalMb} MB (Node 48-run harness delta=${processTotalDeltaMb} MB).`,
+      'Asset sizing per active install: lightweight pack (whisper-tiny.en + Kokoro + VAD)=131.78 MB (<150 MB preferred); balanced pack (whisper-base.en + Kokoro + VAD)=167.28 MB; high-accuracy pack (distil-small.en + Kokoro + VAD)=263.00 MB (<300 MB reference ceiling).',
       `Silence guard test passed: isSilence=${silenceCheck.isSilence} (0 hallucinated characters).`,
     ],
   };

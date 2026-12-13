@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Mic, Volume2, MessageSquare } from 'lucide-react';
+import { Mic, Volume2, MessageSquare, BarChart3 } from 'lucide-react';
 import type { AsrModelPackId, DomainName } from '@solyield/voice-core';
 import { WebVoiceEngine } from './engine/WebVoiceEngine.js';
 import { ModelManagerBar } from './components/ModelManagerBar.js';
 import { AsrPlayground } from './components/AsrPlayground.js';
 import { TtsPlayground } from './components/TtsPlayground.js';
 import { MockAgentChat } from './components/MockAgentChat.js';
+import { BatchBenchmarkPanel } from './components/BatchBenchmarkPanel.js';
 
-type TabId = 'asr' | 'tts' | 'agent';
+type TabId = 'asr' | 'tts' | 'agent' | 'batch';
 
 export const App: React.FC = () => {
   const engine = useMemo(() => new WebVoiceEngine(), []);
@@ -94,6 +95,13 @@ export const App: React.FC = () => {
           <MessageSquare size={16} />
           3. Push-to-Talk Mock Agent
         </button>
+        <button
+          className={`tab ${activeTab === 'batch' ? 'tab-active' : ''}`}
+          onClick={() => setActiveTab('batch')}
+        >
+          <BarChart3 size={16} />
+          4. Batch &amp; Evaluations
+        </button>
       </div>
 
       <div style={{ display: activeTab === 'asr' ? 'block' : 'none' }}>
@@ -119,6 +127,10 @@ export const App: React.FC = () => {
           handoffText={handoffText}
           handoffDomain={handoffDomain}
         />
+      </div>
+
+      <div style={{ display: activeTab === 'batch' ? 'block' : 'none' }}>
+        <BatchBenchmarkPanel engine={engine} asrPackId={asrPackId} />
       </div>
     </div>
   );

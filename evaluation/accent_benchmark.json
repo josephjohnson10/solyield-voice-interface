@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T09:43:32.175Z",
+  "generatedAt": "2026-12-13T10:37:48.501Z",
   "datasets": [
     {
       "name": "openslr/librispeech_asr",
@@ -19,11 +19,11 @@
     {
       "packId": "whisper-tiny.en",
       "repoId": "onnx-community/whisper-tiny.en",
-      "coldStartMs": 595,
-      "medianLatencyMs": 801,
-      "p95LatencyMs": 2356,
+      "coldStartMs": 462,
+      "medianLatencyMs": 746,
+      "p95LatencyMs": 1246,
       "overallBaselineWerPercent": 11.08,
-      "overallFilteredWerPercent": 11.62,
+      "overallFilteredWerPercent": 10.81,
       "totalClips": 24,
       "totalRefWords": 370,
       "perAccentWer": {
@@ -50,23 +50,23 @@
         "Australian English (PolyAI/minds14 en-AU)": {
           "clips": 3,
           "baseline_wer_percent": 16.67,
-          "filtered_wer_percent": 21.43
+          "filtered_wer_percent": 16.67
         },
         "British English (PolyAI/minds14 en-GB)": {
           "clips": 3,
           "baseline_wer_percent": 14.63,
-          "filtered_wer_percent": 17.07
+          "filtered_wer_percent": 14.63
         }
       }
     },
     {
       "packId": "whisper-base.en",
       "repoId": "Xenova/whisper-base.en",
-      "coldStartMs": 640,
-      "medianLatencyMs": 2349,
-      "p95LatencyMs": 3553,
+      "coldStartMs": 492,
+      "medianLatencyMs": 1630,
+      "p95LatencyMs": 2404,
       "overallBaselineWerPercent": 9.73,
-      "overallFilteredWerPercent": 9.19,
+      "overallFilteredWerPercent": 8.65,
       "totalClips": 24,
       "totalRefWords": 370,
       "perAccentWer": {
@@ -78,7 +78,7 @@
         "India and South Asia (India, Pakistan, Sri Lanka)": {
           "clips": 6,
           "baseline_wer_percent": 12.28,
-          "filtered_wer_percent": 8.77
+          "filtered_wer_percent": 5.26
         },
         "Southern African (South Africa, Zimbabwe, Namibia)": {
           "clips": 3,
@@ -105,9 +105,9 @@
     {
       "packId": "distil-small.en",
       "repoId": "onnx-community/distil-small.en",
-      "coldStartMs": 945,
-      "medianLatencyMs": 2232,
-      "p95LatencyMs": 5056,
+      "coldStartMs": 1253,
+      "medianLatencyMs": 3135,
+      "p95LatencyMs": 4578,
       "overallBaselineWerPercent": 8.11,
       "overallFilteredWerPercent": 8.38,
       "totalClips": 24,

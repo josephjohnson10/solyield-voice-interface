@@ -145,13 +145,119 @@ const WORD_UNITS: Record<string, number> = {
   ninety: 90,
 };
 
+const MONTHS: Record<string, string> = {
+  january: '01',
+  february: '02',
+  march: '03',
+  april: '04',
+  may: '05',
+  june: '06',
+  july: '07',
+  august: '08',
+  september: '09',
+  october: '10',
+  november: '11',
+  december: '12',
+};
+
+const ORDINAL_WORDS: Record<string, string> = {
+  first: '1',
+  second: '2',
+  third: '3',
+  fourth: '4',
+  fifth: '5',
+  sixth: '6',
+  seventh: '7',
+  eighth: '8',
+  ninth: '9',
+  tenth: '10',
+  eleventh: '11',
+  twelfth: '12',
+  thirteenth: '13',
+  fourteenth: '14',
+  fifteenth: '15',
+  sixteenth: '16',
+  seventeenth: '17',
+  eighteenth: '18',
+  nineteenth: '19',
+  twentieth: '20',
+  thirtieth: '30',
+};
+
+function foldScaledEnglishNumbers(text: string): string {
+  const tokens = text.split(/\s+/);
+  const out: string[] = [];
+  let i = 0;
+
+  while (i < tokens.length) {
+    // Handle standalone "twenty five" -> "25" (tens 20..90 + units 1..9) without touching digit runs like "one zero two four"
+    if (
+      tokens[i] in WORD_UNITS &&
+      WORD_UNITS[tokens[i]] >= 20 &&
+      WORD_UNITS[tokens[i]] < 100 &&
+      WORD_UNITS[tokens[i]] % 10 === 0 &&
+      i + 1 < tokens.length &&
+      tokens[i + 1] in WORD_UNITS &&
+      WORD_UNITS[tokens[i + 1]] >= 1 &&
+      WORD_UNITS[tokens[i + 1]] <= 9 &&
+      !(i + 2 < tokens.length && (tokens[i + 2] === 'hundred' || tokens[i + 2] === 'thousand'))
+    ) {
+      out.push(String(WORD_UNITS[tokens[i]] + WORD_UNITS[tokens[i + 1]]));
+      i += 2;
+      continue;
+    }
+
+    let j = i;
+    let total = 0;
+    let current = 0;
+    let sawMultiplier = false;
+
+    while (j < tokens.length) {
+      const tok = tokens[j];
+      if (tok === 'and' && j > i) {
+        j++;
+        continue;
+      }
+      if (/^\d+$/.test(tok) && Number(tok) < 1000) {
+        current += Number(tok);
+        j++;
+      } else if (tok in WORD_UNITS) {
+        current += WORD_UNITS[tok];
+        j++;
+      } else if (tok === 'hundred') {
+        current = (current === 0 ? 1 : current) * 100;
+        sawMultiplier = true;
+        j++;
+      } else if (tok === 'thousand') {
+        total += (current === 0 ? 1 : current) * 1000;
+        current = 0;
+        sawMultiplier = true;
+        j++;
+      } else {
+        break;
+      }
+    }
+
+    if (sawMultiplier) {
+      out.push(String(total + current));
+      i = j;
+    } else {
+      out.push(tokens[i]);
+      i++;
+    }
+  }
+  return out.join(' ');
+}
+
 /**
  * Canonicalizes a transcript snippet so both spoken and symbolic critical checks
- * (e.g., "PV-1024" vs "p v one zero two four", "125.4 kWh" vs "one hundred twenty-five point four kilowatt hours")
+ * (e.g., "PV-1024" vs "p v one zero two four", "125.4 kWh" vs "one hundred twenty-five point four kilowatt hours",
+ * "INR 12,500" vs "12,500 rupees", "2027-01-12" vs "12th of January, 2027", "09:15 AM" vs "915 AM")
  * can be compared fairly without changing numerical values or leading zeros.
  */
 export function canonicalizeCriticalCheck(text: string): string {
   let out = text.toLowerCase();
+  out = out.replace(/(?<=\d),(?=\d{3}\b)/g, '');
   out = out.replace(/kilowatt[\s-]*hours?/g, 'kwh');
   out = out.replace(/kilowatts?\s+peak/g, 'kwp');
   out = out.replace(/megawatts?\s+peak/g, 'mwp');
@@ -163,17 +269,49 @@ export function canonicalizeCriticalCheck(text: string): string {
   out = out.replace(/state of charge/g, 'soc');
   out = out.replace(/percent/g, '%');
   out = out.replace(/rupees/g, 'inr');
-  out = out.replace(/\bminus\s+/g, '-');
   out = out.replace(/\bpoint\s+/g, '.');
+  for (const [ordWord, val] of Object.entries(ORDINAL_WORDS)) {
+    out = out.replace(new RegExp(`\\b${ordWord}\\b`, 'g'), val);
+  }
+  out = out.replace(/\b(\d{1,2})(?:st|nd|rd|th)\b/g, '$1');
+  out = out.replace(
+    /\b(\d{1,2})\s+(?:of\s+)?(january|february|march|april|may|june|july|august|september|october|november|december),?\s*(\d{4})\b/g,
+    (_m, d, mon, y) => `${y} ${MONTHS[mon]} ${d.padStart(2, '0')}`,
+  );
+  out = out.replace(
+    /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),?\s*(\d{4})\b/g,
+    (_m, mon, d, y) => `${y} ${MONTHS[mon]} ${d.padStart(2, '0')}`,
+  );
+  out = out.replace(
+    /\b(\d{1,2})\s+(?:of\s+)?(january|february|march|april|may|june|july|august|september|october|november|december)\b/g,
+    (_m, d, mon) => `${d.padStart(2, '0')} ${mon}`,
+  );
+  out = out.replace(
+    /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})\b/g,
+    (_m, mon, d) => `${d.padStart(2, '0')} ${mon}`,
+  );
+  // Fold compound hyphens like "twenty-five" -> "twenty five" before number folding
+  out = out.replace(
+    /\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(one|two|three|four|five|six|seven|eight|nine)\b/g,
+    '$1 $2',
+  );
+  // Clean non-numeric hyphens (e.g. PV-1024 -> PV 1024) while keeping leading negative signs intact
+  out = out.replace(/(?<=[a-z])-|-(?=[a-z])/g, ' ').replace(/\s+/g, ' ').trim();
+  out = foldScaledEnglishNumbers(out);
   // Convert basic spoken number words so spoken digit/decimal checks align with symbols
   for (const [word, val] of Object.entries(WORD_UNITS)) {
     out = out.replace(new RegExp(`\\b${word}\\b`, 'g'), String(val));
   }
+  out = out.replace(/\bminus\s+/g, '-');
   out = out.replace(/(?<=\d)\s+(?=\d)/g, '');
   out = out.replace(/\s*\.\s*/g, '.');
   out = out.replace(/-\s+(?=\d)/g, '-');
   out = out.replace(/(?<!\s|^)-(?=\d)/g, ' ');
   out = out.replace(/-(?!\d)|[_:/]/g, ' ');
+  out = out.replace(/\b(\d+(?:\.\d+)?)\s+inr\b/g, 'inr $1');
+  out = out.replace(/\b(0?[1-9]|1[0-2])\s*([0-5]\d)\s+(am|pm)\b/g, (_m, hh, mm, ap) => {
+    return `${hh.padStart(2, '0')} ${mm} ${ap}`;
+  });
   return out.replace(/\s+/g, ' ').trim();
 }
 

@@ -1,10 +1,10 @@
 {
   "warning": "Round-trip TTS->ASR pipeline sanity comparison on T01..T12 (clean & 60Hz hum/wind noisy). Do NOT treat synthetic audio as real accent evaluation per Brief Section 14.",
   "summary": {
-    "clean_avg_baseline_critical_score": 91.67,
-    "clean_avg_customized_critical_score": 91.67,
-    "noisy_avg_baseline_critical_score": 91.67,
-    "noisy_avg_customized_critical_score": 91.67
+    "clean_avg_baseline_critical_score": 97.22,
+    "clean_avg_customized_critical_score": 100,
+    "noisy_avg_baseline_critical_score": 97.22,
+    "noisy_avg_customized_critical_score": 100
   },
   "comparisons": [
     {
@@ -12,7 +12,7 @@
       "domain": "solar",
       "referenceText": "Site PV-1024 generated 125.4 kWh yesterday, against an expected 140 kWh.",
       "baselineRaw": "Site PV 1024 generated 125.4 kilowatt hours yesterday against an expected 140 kilowatt-hours.",
-      "customizedText": "Site PV-1024 generated 125.4 kWh yesterday, against and expected 140 kWh.",
+      "customizedText": "Site PV-1024 generated 125.4 kWh yesterday, against an expected 140 kWh.",
       "appliedCorrections": [
         {
           "from": "PV 1024",
@@ -20,29 +20,23 @@
           "rule": "pv_id_hyphen"
         }
       ],
-      "baselineLatencyMs": 762,
-      "customizedLatencyMs": 857,
+      "baselineLatencyMs": 1392,
+      "customizedLatencyMs": 2008,
       "audioDurationMs": 10975,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineWerOnRoundtrip": 45.45,
-      "customizedWerOnRoundtrip": 9.09
+      "customizedWerOnRoundtrip": 0
     },
     {
       "id": "T02",
       "domain": "solar",
       "referenceText": "Inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
       "baselineRaw": "Inverter 3 is rated at 25 kilowatts. Its output is currently 18.2 kilowatts",
-      "customizedText": "inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
-      "appliedCorrections": [
-        {
-          "from": "Inverter",
-          "to": "inverter",
-          "rule": "protected_case:inverter"
-        }
-      ],
-      "baselineLatencyMs": 485,
-      "customizedLatencyMs": 467,
+      "customizedText": "Inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
+      "appliedCorrections": [],
+      "baselineLatencyMs": 1386,
+      "customizedLatencyMs": 1389,
       "audioDurationMs": 7025,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -72,8 +66,8 @@
           "rule": "volts_dc_ac_normalize"
         }
       ],
-      "baselineLatencyMs": 441,
-      "customizedLatencyMs": 486,
+      "baselineLatencyMs": 1405,
+      "customizedLatencyMs": 1459,
       "audioDurationMs": 8250,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -93,8 +87,8 @@
           "rule": "unit_kw_spacing"
         }
       ],
-      "baselineLatencyMs": 1052,
-      "customizedLatencyMs": 603,
+      "baselineLatencyMs": 1233,
+      "customizedLatencyMs": 1613,
       "audioDurationMs": 9275,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -108,8 +102,8 @@
       "baselineRaw": "Alarm 039, insulation fault. Do not restart until a qualified technician clears the fault.",
       "customizedText": "Alarm 039, insulation fault. Do not restart until a qualified technician clears the fault.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 482,
-      "customizedLatencyMs": 544,
+      "baselineLatencyMs": 1114,
+      "customizedLatencyMs": 1799,
       "audioDurationMs": 7525,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -124,13 +118,13 @@
       "customizedText": "BESS-07 has 50 kWh of storage and is charging at 5 kW.",
       "appliedCorrections": [
         {
-          "from": "BESS0, 7",
+          "from": "BESS-0-7",
           "to": "BESS-07",
           "rule": "bess_id_spacing"
         }
       ],
-      "baselineLatencyMs": 556,
-      "customizedLatencyMs": 497,
+      "baselineLatencyMs": 1271,
+      "customizedLatencyMs": 1817,
       "audioDurationMs": 6900,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -142,15 +136,21 @@
       "domain": "billing",
       "referenceText": "**Invoice:** INR 12,500. Discount: 15%, not 50%.",
       "baselineRaw": "invoice 12,500 rupees. Discount 15%, not 50%.",
-      "customizedText": "Invoice, 12,500 rupees. Discount, 15%, not 50%.",
-      "appliedCorrections": [],
-      "baselineLatencyMs": 480,
-      "customizedLatencyMs": 523,
+      "customizedText": "Invoice, INR 12,500. Discount, 15%, not 50%.",
+      "appliedCorrections": [
+        {
+          "from": "12,500 rupees",
+          "to": "INR 12,500",
+          "rule": "billing_rupees_to_inr"
+        }
+      ],
+      "baselineLatencyMs": 1152,
+      "customizedLatencyMs": 1417,
       "audioDurationMs": 6600,
-      "baselineCriticalScorePercent": 66.67,
-      "customizedCriticalScorePercent": 66.67,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
       "baselineWerOnRoundtrip": 37.5,
-      "customizedWerOnRoundtrip": 37.5
+      "customizedWerOnRoundtrip": 0
     },
     {
       "id": "T08",
@@ -165,8 +165,8 @@
           "rule": "unit_mwp_spacing"
         }
       ],
-      "baselineLatencyMs": 499,
-      "customizedLatencyMs": 539,
+      "baselineLatencyMs": 2309,
+      "customizedLatencyMs": 1597,
       "audioDurationMs": 6325,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -178,21 +178,26 @@
       "domain": "service",
       "referenceText": "Inspection for SY-006: 12 January 2027, 09:15 AM IST.",
       "baselineRaw": "Inspection 4-sy-006. 12th of January, 2027. 915-AMIST.",
-      "customizedText": "Inspection for SY-006. 12th of January, 2027, 915 AM IST.",
+      "customizedText": "Inspection for SY-006, 12th of January, 2027, 09:15 AM IST.",
       "appliedCorrections": [
         {
           "from": "SY006",
           "to": "SY-006",
           "rule": "sy_id_hyphen"
+        },
+        {
+          "from": "915 AM",
+          "to": "09:15 AM",
+          "rule": "service_compact_clock_time"
         }
       ],
-      "baselineLatencyMs": 799,
-      "customizedLatencyMs": 631,
+      "baselineLatencyMs": 1350,
+      "customizedLatencyMs": 1448,
       "audioDurationMs": 7875,
-      "baselineCriticalScorePercent": 33.33,
-      "customizedCriticalScorePercent": 33.33,
+      "baselineCriticalScorePercent": 66.67,
+      "customizedCriticalScorePercent": 100,
       "baselineWerOnRoundtrip": 80,
-      "customizedWerOnRoundtrip": 50
+      "customizedWerOnRoundtrip": 20
     },
     {
       "id": "T10",
@@ -201,8 +206,8 @@
       "baselineRaw": "Output decreased by 20%, but the cause is not confirmed.",
       "customizedText": "Output decreased by 20%, but the cause is not confirmed.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 521,
-      "customizedLatencyMs": 657,
+      "baselineLatencyMs": 1010,
+      "customizedLatencyMs": 1173,
       "audioDurationMs": 4675,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -216,8 +221,8 @@
       "baselineRaw": "The train is 20 minutes late. Meet at Platform 3, not 13.",
       "customizedText": "The train is 20 minutes late. Meet at Platform 3, not 13.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 457,
-      "customizedLatencyMs": 530,
+      "baselineLatencyMs": 1105,
+      "customizedLatencyMs": 1224,
       "audioDurationMs": 5200,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -228,7 +233,7 @@
       "id": "T12",
       "domain": "electrical",
       "referenceText": "**Readings**\n- Voltage: 230 V AC\n- Current: 0.5 A\n- Power factor: 0.98",
-      "baselineRaw": "readings voltage 230 volts AC current 0.5 amperes power factor 0.98",
+      "baselineRaw": "Readings Voltage 230 volts AC Current 0.5 amperes Power factor 0.98",
       "customizedText": "Readings, voltage, 230 V AC, current, 0.5 amperes, power factor 0.98.",
       "appliedCorrections": [
         {
@@ -237,8 +242,8 @@
           "rule": "volts_dc_ac_normalize"
         }
       ],
-      "baselineLatencyMs": 667,
-      "customizedLatencyMs": 669,
+      "baselineLatencyMs": 1338,
+      "customizedLatencyMs": 1736,
       "audioDurationMs": 9775,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -251,17 +256,17 @@
       "id": "T01",
       "domain": "solar",
       "baselineNoisyRaw": "Site PV 1024 generated 125.4 kilowatt hours yesterday against an expected 140 kilowatt-hours.",
-      "customizedFilteredText": "Site PV-1024 generated 125.4 kWh yesterday, against an expected 140 kWh.",
+      "customizedFilteredText": "Site PV-1024 generated 125.4 kWh yesterday, against and expected 140 kWh.",
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineNoisyWerOnRoundtrip": 45.45,
-      "customizedFilteredWerOnRoundtrip": 0
+      "customizedFilteredWerOnRoundtrip": 9.09
     },
     {
       "id": "T02",
       "domain": "solar",
       "baselineNoisyRaw": "Inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
-      "customizedFilteredText": "inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
+      "customizedFilteredText": "Inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineNoisyWerOnRoundtrip": 0,
@@ -271,7 +276,7 @@
       "id": "T03",
       "domain": "electrical",
       "baselineNoisyRaw": "MPPT2, string 1 equals 650 volts DC, string 2 equals 320 volts DC.",
-      "customizedFilteredText": "MPPT 2, String 1 equals 650 V DC, String 2 equals 320 V DC.",
+      "customizedFilteredText": "MPPT 2, string 1 equals 650 V DC, string 2 equals 320 V DC.",
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineNoisyWerOnRoundtrip": 50,
@@ -301,27 +306,27 @@
       "id": "T06",
       "domain": "battery",
       "baselineNoisyRaw": "BESS0 7 has 50 kilowatt hours of storage and is charging at 5 kilowatts.",
-      "customizedFilteredText": "BESS-0-7 has 50 kWh of storage and is charging at 5 kW.",
+      "customizedFilteredText": "BESS-07 has 50 kWh of storage and is charging at 5 kW.",
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineNoisyWerOnRoundtrip": 41.67,
-      "customizedFilteredWerOnRoundtrip": 8.33
+      "customizedFilteredWerOnRoundtrip": 0
     },
     {
       "id": "T07",
       "domain": "billing",
       "baselineNoisyRaw": "invoice 12,500 rupees. discount 15% not 50%",
-      "customizedFilteredText": "Invoice, 12,500 rupees. Discount, 15%, not 50%.",
-      "baselineCriticalScorePercent": 66.67,
-      "customizedCriticalScorePercent": 66.67,
+      "customizedFilteredText": "Invoice, INR 12,500. Discount, 15%, not 50%.",
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
       "baselineNoisyWerOnRoundtrip": 50,
-      "customizedFilteredWerOnRoundtrip": 37.5
+      "customizedFilteredWerOnRoundtrip": 0
     },
     {
       "id": "T08",
       "domain": "solar",
       "baselineNoisyRaw": "The 5.2 megawatts peak plant achieved a performance ratio of 0.82.",
-      "customizedFilteredText": "The 5.2 MWp plant achieved a performance ratio of 0.82.",
+      "customizedFilteredText": "The 5.2 MWp plant, achieved a performance ratio of 0.82.",
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineNoisyWerOnRoundtrip": 20,
@@ -331,11 +336,11 @@
       "id": "T09",
       "domain": "service",
       "baselineNoisyRaw": "Inspection 4-sy-006 12 January 2027 915-AMIST",
-      "customizedFilteredText": "Inspection 4, SY-006. 12th of January, 2027, 915 AM IST.",
-      "baselineCriticalScorePercent": 33.33,
-      "customizedCriticalScorePercent": 33.33,
+      "customizedFilteredText": "Inspection for SY-006, 12th of January, 2027, 09:15 AM IST.",
+      "baselineCriticalScorePercent": 66.67,
+      "customizedCriticalScorePercent": 100,
       "baselineNoisyWerOnRoundtrip": 60,
-      "customizedFilteredWerOnRoundtrip": 60
+      "customizedFilteredWerOnRoundtrip": 20
     },
     {
       "id": "T10",
@@ -361,11 +366,11 @@
       "id": "T12",
       "domain": "electrical",
       "baselineNoisyRaw": "readings voltage 230 volts AC current 0.5 amperes power factor 0.98",
-      "customizedFilteredText": "readings, voltage, 230 V AC, current, 0.5 amperes, power factor 0.98.",
+      "customizedFilteredText": "readings, voltage, 230 V AC, current, 0.5 amperes, power factor 0.98",
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineNoisyWerOnRoundtrip": 35.71,
-      "customizedFilteredWerOnRoundtrip": 35.71
+      "customizedFilteredWerOnRoundtrip": 28.57
     }
   ]
 }

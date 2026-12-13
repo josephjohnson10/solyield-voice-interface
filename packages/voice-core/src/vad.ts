@@ -101,8 +101,9 @@ export function inspectAudioSignal(
 }
 
 /**
- * 1st-order 80 Hz high-pass filter (removes wind rumble & 50/60 Hz inverter hum),
- * DC offset removal, adaptive soft noise-floor gating, and gentle gain normalization.
+ * Adaptive 72 Hz Butterworth high-pass filter (removes wind rumble & 50/60 Hz inverter hum while
+ * sparing vocal formants above 85 Hz), DC offset removal, and noise-gated gain normalization.
+ * Leaves crisp clean studio/telephony audio untouched when sub-72 Hz hum & background noise are absent.
  */
 export function preprocessAudioForAsr(
   samples: Float32Array,
@@ -118,10 +119,19 @@ export function preprocessAudioForAsr(
   }
   mean /= samples.length;
 
-  const filtered = new Float32Array(samples.length);
+  const dcRemoved = new Float32Array(samples.length);
+  let rawSq = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const v = samples[i] - mean;
+    dcRemoved[i] = v;
+    rawSq += v * v;
+  }
+  const rawAcRms = Math.sqrt(rawSq / samples.length);
+
+  let filtered = dcRemoved;
   if (enableNoiseFilter) {
-    // 2nd-order Butterworth high-pass biquad filter at fc = 95 Hz (cuts 40-60 Hz hum & wind rumble cleanly)
-    const fc = 95;
+    // 2nd-order Butterworth high-pass biquad filter at fc = 72 Hz (rejects 40-60 Hz hum & wind rumble without chewing >=85 Hz speech fundamentals)
+    const fc = 72;
     const w0 = (2 * Math.PI * fc) / sampleRate;
     const cosw0 = Math.cos(w0);
     const alpha = Math.sin(w0) / Math.SQRT2;
@@ -132,47 +142,54 @@ export function preprocessAudioForAsr(
     const a1 = (-2 * cosw0) / a0;
     const a2 = (1 - alpha) / a0;
 
+    const hp = new Float32Array(samples.length);
     let x1 = 0;
     let x2 = 0;
     let y1 = 0;
     let y2 = 0;
+    let hpSq = 0;
     for (let i = 0; i < samples.length; i++) {
-      const x0 = samples[i] - mean;
+      const x0 = dcRemoved[i];
       const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-      filtered[i] = y0;
+      hp[i] = y0;
+      hpSq += y0 * y0;
       x2 = x1;
       x1 = x0;
       y2 = y1;
       y1 = y0;
     }
 
-    // Estimate noise floor from 10th-percentile 20ms frame RMS and apply soft downward expander
+    const hpRms = Math.sqrt(hpSq / samples.length);
+    const rumbleRatio = rawAcRms > 1e-6 ? Math.max(0, (rawAcRms - hpRms) / rawAcRms) : 0;
+
+    // Estimate noise floor from 10th-percentile 20ms frame RMS
     const frameLen = Math.max(160, Math.floor(sampleRate * 0.02));
     const frameRms: number[] = [];
-    for (let s = 0; s < filtered.length; s += frameLen) {
-      const e = Math.min(filtered.length, s + frameLen);
+    for (let s = 0; s < hp.length; s += frameLen) {
+      const e = Math.min(hp.length, s + frameLen);
       let sq = 0;
-      for (let j = s; j < e; j++) sq += filtered[j] * filtered[j];
+      for (let j = s; j < e; j++) sq += hp[j] * hp[j];
       frameRms.push(Math.sqrt(sq / (e - s)));
     }
     const sortedRms = [...frameRms].sort((a, b) => a - b);
     const noiseFloor = sortedRms[Math.floor(sortedRms.length * 0.1)] ?? 0;
-    const gateThresh = Math.min(0.03, noiseFloor * 1.4);
+    const peakSpeechRms = sortedRms[Math.floor(sortedRms.length * 0.9)] ?? 0;
+    const hasContrastNoiseFloor = noiseFloor > 0.015 && peakSpeechRms > noiseFloor * 2.2;
 
-    // Only apply soft downward expansion when measurable background noise is present
-    if (noiseFloor > 0.012 && gateThresh > 0.015) {
-      for (let f = 0; f < frameRms.length; f++) {
-        if (frameRms[f] < gateThresh) {
-          const atten = Math.max(0.35, frameRms[f] / gateThresh);
-          const s = f * frameLen;
-          const e = Math.min(filtered.length, s + frameLen);
-          for (let j = s; j < e; j++) filtered[j] *= atten;
+    // Only apply spectral HPF & downward noise gate when measurable hum (<72 Hz) or noisy pause floor exists
+    if (rumbleRatio >= 0.04 || hasContrastNoiseFloor) {
+      filtered = hp;
+      const gateThresh = Math.min(0.03, noiseFloor * 1.4);
+      if (hasContrastNoiseFloor && gateThresh > 0.015) {
+        for (let f = 0; f < frameRms.length; f++) {
+          if (frameRms[f] < gateThresh) {
+            const atten = Math.max(0.35, frameRms[f] / gateThresh);
+            const s = f * frameLen;
+            const e = Math.min(filtered.length, s + frameLen);
+            for (let j = s; j < e; j++) filtered[j] *= atten;
+          }
         }
       }
-    }
-  } else {
-    for (let i = 0; i < samples.length; i++) {
-      filtered[i] = samples[i] - mean;
     }
   }
 

@@ -84,7 +84,9 @@ export class ReactNativeVoiceEngine implements VoiceEngine {
     const asrModelPath = await this.bindings.resolvePackFilePath(
       this.config.asrPackId === 'whisper-tiny.en'
         ? 'whisper/ggml-tiny.en-q5_1.bin'
-        : 'whisper/ggml-base.en-q5_1.bin',
+        : this.config.asrPackId === 'distil-small.en'
+          ? 'whisper/ggml-distil-small.en-q5_1.bin'
+          : 'whisper/ggml-base.en-q5_1.bin',
     );
     const ttsModelPath = await this.bindings.resolvePackFilePath('kokoro/model_q8f16.onnx');
 

@@ -189,6 +189,14 @@ export class WebVoiceEngine implements VoiceEngine {
 
   cancel(): void {
     this.player.stop();
+    // Detach chunk callbacks on any pending TTS calls so cancelled audio never plays back later
+    for (const [id, entry] of this.pending.entries()) {
+      if (entry.onChunk) {
+        entry.onChunk = undefined;
+        this.pending.delete(id);
+        entry.reject(new Error('Synthesis cancelled'));
+      }
+    }
     if (this.ttsWorker) {
       const id = `cancel_${++this.seq}`;
       this.ttsWorker.postMessage({ id, type: 'cancel', payload: {} });

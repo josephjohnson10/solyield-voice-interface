@@ -47,6 +47,24 @@ describe('LocalMockAgent, WER, and Signal VAD', () => {
       'Site P V one zero two four alarm zero three nine grid meter minus two point five kilowatts',
     );
     expect(crit.scorePercent).toBe(100);
+
+    const billingCrit = evaluateCriticalTokens(
+      ['12500 INR', '15%', 'not 50%'],
+      'Invoice, 12,500 rupees. Discount, 15%, not 50%.',
+    );
+    expect(billingCrit.scorePercent).toBe(100);
+
+    const dateCrit = evaluateCriticalTokens(
+      ['SY-006', '2027-01-12', '09:15 AM IST'],
+      'Inspection for SY-006. 12th of January, 2027, 915 AM IST.',
+    );
+    expect(dateCrit.scorePercent).toBe(100);
+
+    const spokenScaleCrit = evaluateCriticalTokens(
+      ['125.4 kWh', 'INR 12500', '230 V'],
+      'Yesterday the plant generated one hundred twenty-five point four kilowatt-hours. Invoice twelve thousand five hundred rupees. Voltage two hundred thirty volts.',
+    );
+    expect(spokenScaleCrit.scorePercent).toBe(100);
   });
 
   it('rejects empty, non-finite, and silent audio buffers without hallucination', () => {
@@ -84,5 +102,17 @@ describe('LocalMockAgent, WER, and Signal VAD', () => {
 
     const filteredVoice = preprocessAudioForAsr(humPlusVoice, { sampleRate: 16000, enableNoiseFilter: true });
     expect(inspectAudioSignal(filteredVoice, 16000).isSilence).toBe(false);
+
+    // Clean mid-band speech should be spared spectral distortion
+    const cleanSpeech = new Float32Array(16000);
+    for (let i = 0; i < cleanSpeech.length; i++) {
+      cleanSpeech[i] = 0.25 * Math.sin((2 * Math.PI * 220 * i) / 16000);
+    }
+    const cleanProcessed = preprocessAudioForAsr(cleanSpeech, { sampleRate: 16000, enableNoiseFilter: true });
+    let maxDiff = 0;
+    for (let i = 0; i < cleanSpeech.length; i++) {
+      maxDiff = Math.max(maxDiff, Math.abs(cleanProcessed[i] - cleanSpeech[i]));
+    }
+    expect(maxDiff).toBeLessThan(0.005);
   });
 });

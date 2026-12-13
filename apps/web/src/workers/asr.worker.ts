@@ -208,7 +208,9 @@ async function transcribe16k(
   }
 
   const cleaned = preprocessAudioForAsr(audio16k, { sampleRate: 16000, enableNoiseFilter });
-  const promptText = applyAdaptation ? buildDomainPrompt(context) : '';
+  // Distilled 2-layer Whisper decoders (distil-small.en) can destabilize with long <|startofprev|> prefixes on WebGPU q8;
+  // keep prompt conditioning on full-decoder packs (tiny/base) while applying noise filter + context-gated domain adaptation across all packs.
+  const promptText = applyAdaptation && packId !== 'distil-small.en' ? buildDomainPrompt(context) : '';
   const initTokens = buildInitTokens(promptText);
 
   // Process in <=28s windows so Whisper 30s mel frame limit never truncates long recordings
