@@ -18,6 +18,8 @@ export const App: React.FC = () => {
   const [loadingStatus, setLoadingStatus] = useState<string | null>(null);
   const [asrColdStartMs, setAsrColdStartMs] = useState<number | null>(null);
   const [ttsColdStartMs, setTtsColdStartMs] = useState<number | null>(null);
+  const [asrBackend, setAsrBackend] = useState<'webgpu' | 'wasm'>('wasm');
+  const [ttsBackend, setTtsBackend] = useState<'webgpu' | 'wasm'>('wasm');
 
   const [handoffText, setHandoffText] = useState<string | undefined>(undefined);
   const [handoffDomain, setHandoffDomain] = useState<DomainName | undefined>(undefined);
@@ -25,13 +27,15 @@ export const App: React.FC = () => {
   const handleWarmupAll = async () => {
     setLoadingStatus(`Loading local offline ${asrPackId} + Kokoro-82M q8f16...`);
     try {
-      const tAsr = await engine.initializeAsrOnly(asrPackId);
+      const asrInit = await engine.initializeAsrOnly(asrPackId);
       setAsrReady(true);
-      if (tAsr > 0) setAsrColdStartMs(tAsr);
+      setAsrBackend(asrInit.backend);
+      if (asrInit.coldStartMs > 0) setAsrColdStartMs(asrInit.coldStartMs);
 
-      const tTts = await engine.initializeTtsOnly('af_heart');
+      const ttsInit = await engine.initializeTtsOnly('af_heart');
       setTtsReady(true);
-      if (tTts > 0) setTtsColdStartMs(tTts);
+      setTtsBackend(ttsInit.backend);
+      if (ttsInit.coldStartMs > 0) setTtsColdStartMs(ttsInit.coldStartMs);
       setLoadingStatus(null);
     } catch (err: any) {
       setLoadingStatus(`Error loading offline models: ${err?.message ?? String(err)}`);
@@ -43,9 +47,10 @@ export const App: React.FC = () => {
     setAsrReady(false);
     setLoadingStatus(`Switching offline ASR pack to ${nextPack}...`);
     try {
-      const cold = await engine.initializeAsrOnly(nextPack);
+      const asrInit = await engine.initializeAsrOnly(nextPack);
       setAsrReady(true);
-      if (cold > 0) setAsrColdStartMs(cold);
+      setAsrBackend(asrInit.backend);
+      if (asrInit.coldStartMs > 0) setAsrColdStartMs(asrInit.coldStartMs);
       setLoadingStatus(null);
     } catch (err: any) {
       setLoadingStatus(`Failed switching pack: ${err?.message ?? String(err)}`);
@@ -59,6 +64,8 @@ export const App: React.FC = () => {
         onChangePack={handleSwitchPack}
         asrReady={asrReady}
         ttsReady={ttsReady}
+        asrBackend={asrBackend}
+        ttsBackend={ttsBackend}
         loadingStatus={loadingStatus}
         asrColdStartMs={asrColdStartMs ?? engine.asrColdStartMs}
         ttsColdStartMs={ttsColdStartMs ?? engine.ttsColdStartMs}

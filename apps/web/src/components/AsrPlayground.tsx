@@ -26,6 +26,7 @@ export const AsrPlayground: React.FC<AsrPlaygroundProps> = ({
   const [domain, setDomain] = useState<DomainName>('solar');
   const [protectedTermsInput, setProtectedTermsInput] = useState('PV, MPPT, kWh, kW, DC, AC, BESS, SOC');
   const [customHintsInput, setCustomHintsInput] = useState('m p p t=MPPT\nb e s s=BESS');
+  const [enableNoiseFilter, setEnableNoiseFilter] = useState(true);
   const [isRecording, setIsRecording] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
@@ -63,16 +64,18 @@ export const AsrPlayground: React.FC<AsrPlaygroundProps> = ({
     setError(null);
     try {
       const ctx = buildContext();
-      // 1) Baseline (unmodified Whisper, no domain prompt or post-processing)
+      // 1) Baseline (unmodified Whisper, no domain prompt or noise filter)
       const base = await engine.transcribe(samples, sampleRate, {
         asrPackId,
         applyDomainAdaptation: false,
+        enableNoiseFilter: false,
       });
-      // 2) Customized (prompt conditioning + context-gated domain processor)
+      // 2) Customized (80Hz high-pass + noise gate + prompt conditioning + context-gated domain processor)
       const cust = await engine.transcribe(samples, sampleRate, {
         asrPackId,
         context: ctx,
         applyDomainAdaptation: true,
+        enableNoiseFilter,
       });
       setBaselineResult(base);
       setCustomResult(cust);
@@ -138,6 +141,21 @@ export const AsrPlayground: React.FC<AsrPlaygroundProps> = ({
     setAudioBuffer(corrupt);
     setAudioSourceLabel('Invalid NaN audio guard test');
     await runBothOnAudio(corrupt, 16000);
+  };
+
+  const handleMixFieldNoise = async () => {
+    if (!audioBuffer || audioBuffer.length === 0) return;
+    const noisy = new Float32Array(audioBuffer.length);
+    for (let i = 0; i < audioBuffer.length; i++) {
+      // 60 Hz inverter hum + wind/broadband ambient noise
+      const hum = 0.04 * Math.sin((2 * Math.PI * 60 * i) / 16000);
+      const wind = 0.015 * Math.sin((2 * Math.PI * 37 * i) / 16000);
+      const hiss = (Math.random() - 0.5) * 0.012;
+      noisy[i] = Math.max(-1, Math.min(1, audioBuffer[i] + hum + wind + hiss));
+    }
+    setAudioBuffer(noisy);
+    setAudioSourceLabel(`${audioSourceLabel} + Simulated 60Hz Inverter Hum & Wind Noise`);
+    await runBothOnAudio(noisy, 16000);
   };
 
   const selectedScript = practiceScripts.find((s) => s.id === selectedScriptId);
@@ -275,6 +293,23 @@ export const AsrPlayground: React.FC<AsrPlaygroundProps> = ({
             <AlertCircle size={15} />
             Test Invalid Audio
           </button>
+
+          <button
+            className="btn"
+            onClick={handleMixFieldNoise}
+            disabled={!audioBuffer || isRecording || isBusy}
+          >
+            Simulate Inverter/Wind Noise
+          </button>
+
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600 }}>
+            <input
+              type="checkbox"
+              checked={enableNoiseFilter}
+              onChange={(e) => setEnableNoiseFilter(e.target.checked)}
+            />
+            80 Hz Noise Filter
+          </label>
         </div>
 
         {isRecording && (

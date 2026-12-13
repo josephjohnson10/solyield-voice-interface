@@ -29,12 +29,25 @@ ort.env.wasm.numThreads = self.crossOriginIsolated ? 4 : 1;
 const MODEL_REPO_MAP: Record<AsrModelPackId, string> = {
   'whisper-base.en': 'Xenova/whisper-base.en',
   'whisper-tiny.en': 'onnx-community/whisper-tiny.en',
+  'distil-small.en': 'onnx-community/distil-small.en',
 };
 
 let currentPackId: AsrModelPackId | null = null;
+let activeBackend: 'webgpu' | 'wasm' = 'wasm';
 let processor: any = null;
 let whisperModel: any = null;
 let vadSession: ort.InferenceSession | null = null;
+
+async function hasWebGpuSupport(): Promise<boolean> {
+  try {
+    const nav = self.navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown | null> } };
+    if (!nav?.gpu) return false;
+    const adapter = await nav.gpu.requestAdapter();
+    return Boolean(adapter);
+  } catch {
+    return false;
+  }
+}
 
 async function ensureVadLoaded(): Promise<ort.InferenceSession | null> {
   if (vadSession) return vadSession;
@@ -83,9 +96,9 @@ async function computeSileroSpeechRatio(audio16k: Float32Array): Promise<number>
   return totalWindows > 0 ? speechWindows / totalWindows : 0;
 }
 
-async function loadPack(packId: AsrModelPackId): Promise<{ coldStartMs: number }> {
+async function loadPack(packId: AsrModelPackId): Promise<{ coldStartMs: number; backend: 'webgpu' | 'wasm' }> {
   if (currentPackId === packId && processor && whisperModel) {
-    return { coldStartMs: 0 };
+    return { coldStartMs: 0, backend: activeBackend };
   }
   if (whisperModel?.dispose) {
     try {
@@ -97,14 +110,37 @@ async function loadPack(packId: AsrModelPackId): Promise<{ coldStartMs: number }
   const t0 = performance.now();
   const repoId = MODEL_REPO_MAP[packId];
   processor = await AutoProcessor.from_pretrained(repoId, { local_files_only: true });
-  whisperModel = await WhisperForConditionalGeneration.from_pretrained(repoId, {
-    dtype: 'q8',
-    device: 'wasm',
-    local_files_only: true,
-  });
+
+  const preferGpu = await hasWebGpuSupport();
+  if (preferGpu) {
+    try {
+      whisperModel = await WhisperForConditionalGeneration.from_pretrained(repoId, {
+        dtype: 'q8',
+        device: 'webgpu',
+        local_files_only: true,
+      });
+      activeBackend = 'webgpu';
+    } catch (gpuErr) {
+      console.warn('Whisper WebGPU init failed, falling back cleanly to WASM:', gpuErr);
+      whisperModel = await WhisperForConditionalGeneration.from_pretrained(repoId, {
+        dtype: 'q8',
+        device: 'wasm',
+        local_files_only: true,
+      });
+      activeBackend = 'wasm';
+    }
+  } else {
+    whisperModel = await WhisperForConditionalGeneration.from_pretrained(repoId, {
+      dtype: 'q8',
+      device: 'wasm',
+      local_files_only: true,
+    });
+    activeBackend = 'wasm';
+  }
+
   await ensureVadLoaded();
   currentPackId = packId;
-  return { coldStartMs: Math.round(performance.now() - t0) };
+  return { coldStartMs: Math.round(performance.now() - t0), backend: activeBackend };
 }
 
 function buildInitTokens(promptText: string): number[] {
@@ -126,6 +162,7 @@ async function transcribe16k(
   context?: DomainContext,
   applyAdaptation = true,
   vadEnabled = true,
+  enableNoiseFilter = true,
 ): Promise<TranscriptResult> {
   const tStart = performance.now();
   await loadPack(packId);
@@ -170,7 +207,7 @@ async function transcribe16k(
     };
   }
 
-  const cleaned = preprocessAudioForAsr(audio16k);
+  const cleaned = preprocessAudioForAsr(audio16k, { sampleRate: 16000, enableNoiseFilter });
   const promptText = applyAdaptation ? buildDomainPrompt(context) : '';
   const initTokens = buildInitTokens(promptText);
 
@@ -226,8 +263,8 @@ self.onmessage = async (event: MessageEvent) => {
   const { id, type, payload } = event.data ?? {};
   try {
     if (type === 'init') {
-      const { coldStartMs } = await loadPack(payload?.asrPackId ?? 'whisper-base.en');
-      self.postMessage({ id, ok: true, result: { coldStartMs, modelId: MODEL_REPO_MAP[currentPackId!] } });
+      const { coldStartMs, backend } = await loadPack(payload?.asrPackId ?? 'whisper-base.en');
+      self.postMessage({ id, ok: true, result: { coldStartMs, backend, modelId: MODEL_REPO_MAP[currentPackId!] } });
       return;
     }
 
@@ -241,6 +278,7 @@ self.onmessage = async (event: MessageEvent) => {
         payload.context,
         payload.applyDomainAdaptation ?? true,
         payload.vadEnabled ?? true,
+        payload.enableNoiseFilter ?? true,
       );
       self.postMessage({ id, ok: true, result });
       return;

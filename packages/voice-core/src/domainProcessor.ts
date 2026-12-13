@@ -90,16 +90,46 @@ const CONSERVATIVE_ASR_RULES: CorrectionRule[] = [
     allowedDomains: ['solar', 'electrical'],
   },
   {
+    ruleName: 'phonetic_soc',
+    pattern: /\b(?:s\.?\s*o\.?\s*c\.?)\b/gi,
+    replacement: 'SOC',
+    allowedDomains: ['battery', 'solar', 'electrical'],
+  },
+  {
     ruleName: 'phonetic_bess',
-    pattern: /\b(?:b\s*e\s*s\s*s|b\.e\.s\.s\.?)\b/gi,
+    pattern: /\b(?:b\.?\s*e\.?\s*s\.?\s*s\.?)\b/gi,
     replacement: 'BESS',
     allowedDomains: ['battery', 'solar', 'electrical'],
   },
   {
     ruleName: 'bess_id_spacing',
-    pattern: /\bBESS[\s-]+(0)[\s,-]+(\d+)\b/gi,
+    pattern: /\bBESS[\s-]*(0)[\s,-]+(\d+)\b/gi,
     replacement: 'BESS-$1$2',
     allowedDomains: ['battery', 'solar', 'electrical', 'service'],
+  },
+  {
+    ruleName: 'pv_id_hyphen',
+    pattern: /\bP\.?\s*V\.?[\s-]+(\d{2,6})\b/gi,
+    replacement: 'PV-$1',
+    allowedDomains: ['solar', 'electrical', 'service'],
+  },
+  {
+    ruleName: 'sy_id_hyphen',
+    pattern: /\bS\.?\s*Y\.?[\s-]*(\d{2,6})\b/gi,
+    replacement: 'SY-$1',
+    allowedDomains: ['service', 'solar'],
+  },
+  {
+    ruleName: 'alarm_spaced_digits',
+    pattern: /\b(alarm|code|ticket)\s+(0)\s+(\d)\s+(\d)\b/gi,
+    replacement: '$1 $2$3$4',
+    allowedDomains: ['solar', 'electrical', 'service', 'battery'],
+  },
+  {
+    ruleName: 'volts_dc_ac_normalize',
+    pattern: /\b(\d+(?:\.\d+)?)\s*volts?\s*(D\s*C|A\s*C)\b/gi,
+    replacement: '$1 V $2',
+    allowedDomains: ['solar', 'electrical', 'battery'],
   },
   {
     ruleName: 'unit_number_space',

@@ -7,6 +7,8 @@ interface ModelManagerBarProps {
   onChangePack: (packId: AsrModelPackId) => void;
   asrReady: boolean;
   ttsReady: boolean;
+  asrBackend: 'webgpu' | 'wasm';
+  ttsBackend: 'webgpu' | 'wasm';
   loadingStatus: string | null;
   asrColdStartMs: number | null;
   ttsColdStartMs: number | null;
@@ -18,6 +20,8 @@ export const ModelManagerBar: React.FC<ModelManagerBarProps> = ({
   onChangePack,
   asrReady,
   ttsReady,
+  asrBackend,
+  ttsBackend,
   loadingStatus,
   asrColdStartMs,
   ttsColdStartMs,
@@ -46,7 +50,12 @@ export const ModelManagerBar: React.FC<ModelManagerBarProps> = ({
     };
   }, []);
 
-  const packSizeMb = asrPackId === 'whisper-tiny.en' ? 41.5 : 75.4;
+  const packSizeMb =
+    asrPackId === 'whisper-tiny.en'
+      ? 41.5
+      : asrPackId === 'distil-small.en'
+        ? 166.7
+        : 75.4;
   const ttsSizeMb = 83.6; // Kokoro q8f16 (82.05 MiB) + 3 voices (1.5 MiB)
   const vadSizeMb = 0.6;
   const totalPackMb = Math.round((packSizeMb + ttsSizeMb + vadSizeMb) * 10) / 10;
@@ -96,10 +105,13 @@ export const ModelManagerBar: React.FC<ModelManagerBarProps> = ({
               onChange={(e) => onChangePack(e.target.value as AsrModelPackId)}
             >
               <option value="whisper-base.en">
-                Standard: Whisper Base.en q8 (~75.4 MiB)
+                Balanced: Whisper Base.en q8 (~75.4 MiB)
+              </option>
+              <option value="distil-small.en">
+                High-Accuracy Accent: Distil-Small.en q8 (~166.7 MiB)
               </option>
               <option value="whisper-tiny.en">
-                Lightweight: Whisper Tiny.en q8 (~41.5 MiB)
+                Lightweight (&lt;150MB total): Whisper Tiny.en q8 (~41.5 MiB)
               </option>
             </select>
           </div>
@@ -129,11 +141,11 @@ export const ModelManagerBar: React.FC<ModelManagerBarProps> = ({
       >
         <span className={`badge ${asrReady ? 'badge-green' : 'badge-slate'}`}>
           {asrReady ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}
-          ASR ({asrPackId}): {asrReady ? `Ready (cold ${asrColdStartMs ?? '—'} ms)` : 'On-demand'}
+          ASR ({asrPackId}): {asrReady ? `Ready [${asrBackend.toUpperCase()}] (cold ${asrColdStartMs ?? '—'} ms)` : 'On-demand'}
         </span>
         <span className={`badge ${ttsReady ? 'badge-green' : 'badge-slate'}`}>
           {ttsReady ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}
-          TTS (Kokoro-82M q8f16): {ttsReady ? `Ready (cold ${ttsColdStartMs ?? '—'} ms)` : 'On-demand'}
+          TTS (Kokoro-82M q8f16): {ttsReady ? `Ready [${ttsBackend.toUpperCase()}] (cold ${ttsColdStartMs ?? '—'} ms)` : 'On-demand'}
         </span>
         <span className={`badge ${totalPackMb <= 150 ? 'badge-green' : 'badge-slate'}`}>
           <HardDrive size={13} />

@@ -30,6 +30,8 @@ export class WebVoiceEngine implements VoiceEngine {
   private player = new StreamingAudioPlayer();
   public asrColdStartMs: number | null = null;
   public ttsColdStartMs: number | null = null;
+  public asrBackend: 'webgpu' | 'wasm' = 'wasm';
+  public ttsBackend: 'webgpu' | 'wasm' = 'wasm';
 
   private ensureWorkers() {
     if (!this.asrWorker) {
@@ -88,37 +90,46 @@ export class WebVoiceEngine implements VoiceEngine {
     this.config = { ...this.config, ...config };
     this.ensureWorkers();
     const [asrRes, ttsRes] = await Promise.all([
-      this.callWorker<{ coldStartMs: number }>(this.asrWorker!, 'init', {
+      this.callWorker<{ coldStartMs: number; backend?: 'webgpu' | 'wasm' }>(this.asrWorker!, 'init', {
         asrPackId: this.config.asrPackId ?? 'whisper-base.en',
       }),
-      this.callWorker<{ coldStartMs: number }>(this.ttsWorker!, 'init', {
+      this.callWorker<{ coldStartMs: number; backend?: 'webgpu' | 'wasm' }>(this.ttsWorker!, 'init', {
         voice: this.config.ttsVoice ?? 'af_heart',
       }),
     ]);
     if (asrRes.coldStartMs > 0) this.asrColdStartMs = asrRes.coldStartMs;
     if (ttsRes.coldStartMs > 0) this.ttsColdStartMs = ttsRes.coldStartMs;
+    if (asrRes.backend) this.asrBackend = asrRes.backend;
+    if (ttsRes.backend) this.ttsBackend = ttsRes.backend;
   }
 
-  async initializeAsrOnly(asrPackId: AsrModelPackId): Promise<number> {
+  async initializeAsrOnly(asrPackId: AsrModelPackId): Promise<{ coldStartMs: number; backend: 'webgpu' | 'wasm' }> {
     this.config.asrPackId = asrPackId;
     this.ensureWorkers();
-    const res = await this.callWorker<{ coldStartMs: number }>(this.asrWorker!, 'init', { asrPackId });
+    const res = await this.callWorker<{ coldStartMs: number; backend?: 'webgpu' | 'wasm' }>(this.asrWorker!, 'init', { asrPackId });
     if (res.coldStartMs > 0) this.asrColdStartMs = res.coldStartMs;
-    return res.coldStartMs;
+    if (res.backend) this.asrBackend = res.backend;
+    return { coldStartMs: res.coldStartMs, backend: this.asrBackend };
   }
 
-  async initializeTtsOnly(voice = 'af_heart'): Promise<number> {
+  async initializeTtsOnly(voice = 'af_heart'): Promise<{ coldStartMs: number; backend: 'webgpu' | 'wasm' }> {
     this.config.ttsVoice = voice;
     this.ensureWorkers();
-    const res = await this.callWorker<{ coldStartMs: number }>(this.ttsWorker!, 'init', { voice });
+    const res = await this.callWorker<{ coldStartMs: number; backend?: 'webgpu' | 'wasm' }>(this.ttsWorker!, 'init', { voice });
     if (res.coldStartMs > 0) this.ttsColdStartMs = res.coldStartMs;
-    return res.coldStartMs;
+    if (res.backend) this.ttsBackend = res.backend;
+    return { coldStartMs: res.coldStartMs, backend: this.ttsBackend };
   }
 
   async transcribe(
     audio: Float32Array,
     sampleRate: number,
-    options?: { context?: DomainContext; applyDomainAdaptation?: boolean; asrPackId?: AsrModelPackId },
+    options?: {
+      context?: DomainContext;
+      applyDomainAdaptation?: boolean;
+      asrPackId?: AsrModelPackId;
+      enableNoiseFilter?: boolean;
+    },
   ): Promise<TranscriptResult> {
     this.ensureWorkers();
     // Copy buffer so caller can still run baseline vs custom comparisons on identical audio
@@ -133,6 +144,7 @@ export class WebVoiceEngine implements VoiceEngine {
         context: options?.context ?? this.config.context,
         applyDomainAdaptation: options?.applyDomainAdaptation ?? true,
         vadEnabled: this.config.vadEnabled ?? true,
+        enableNoiseFilter: options?.enableNoiseFilter ?? true,
       },
       undefined,
       [copy.buffer],

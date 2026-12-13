@@ -4,6 +4,7 @@ import {
   computeWer,
   evaluateCriticalTokens,
   inspectAudioSignal,
+  preprocessAudioForAsr,
 } from '../src/index.js';
 
 describe('LocalMockAgent, WER, and Signal VAD', () => {
@@ -62,5 +63,26 @@ describe('LocalMockAgent, WER, and Signal VAD', () => {
     const res = inspectAudioSignal(tone, 16000);
     expect(res.valid).toBe(true);
     expect(res.isSilence).toBe(false);
+  });
+
+  it('attenuates low-frequency 50Hz inverter hum via 80Hz high-pass pre-filter', () => {
+    const humPlusVoice = new Float32Array(16000);
+    for (let i = 0; i < humPlusVoice.length; i++) {
+      // Strong 40Hz hum + 1kHz speech tone
+      humPlusVoice[i] =
+        0.5 * Math.sin((2 * Math.PI * 40 * i) / 16000) +
+        0.2 * Math.sin((2 * Math.PI * 1000 * i) / 16000);
+    }
+    const pureHum = new Float32Array(16000);
+    for (let i = 0; i < pureHum.length; i++) {
+      pureHum[i] = 0.5 * Math.sin((2 * Math.PI * 40 * i) / 16000);
+    }
+    const filteredHum = preprocessAudioForAsr(pureHum, { sampleRate: 16000, enableNoiseFilter: true });
+    const rawRms = inspectAudioSignal(pureHum, 16000).rms;
+    const filteredRms = inspectAudioSignal(filteredHum, 16000).rms;
+    expect(filteredRms).toBeLessThan(rawRms * 0.55);
+
+    const filteredVoice = preprocessAudioForAsr(humPlusVoice, { sampleRate: 16000, enableNoiseFilter: true });
+    expect(inspectAudioSignal(filteredVoice, 16000).isSilence).toBe(false);
   });
 });

@@ -12,7 +12,7 @@ export interface DomainContext {
   customAbbreviations?: Record<string, string>;
 }
 
-export type AsrModelPackId = 'whisper-base.en' | 'whisper-tiny.en';
+export type AsrModelPackId = 'whisper-base.en' | 'whisper-tiny.en' | 'distil-small.en';
 
 export interface VoiceConfig {
   asrPackId?: AsrModelPackId;

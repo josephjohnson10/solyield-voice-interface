@@ -67,6 +67,8 @@ const DOMAIN_IPA_OVERRIDES: Record<string, string> = {
   overvoltage: 'ˌOvəɹvˈOltɪʤ',
   inverter: 'ɪnvˈɜɹɾəɹ',
   inverters: 'ɪnvˈɜɹɾəɹz',
+  invoice: 'ˈɪnvˌɔɪs',
+  invoices: 'ˈɪnvˌɔɪsᵻz',
   rupee: 'ɹˈupi',
   rupees: 'ɹˈupiz',
   paisa: 'pˈIsə',

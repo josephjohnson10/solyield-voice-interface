@@ -260,9 +260,27 @@ async function main() {
   // Asset sizes
   const baseAsrBytes = dirSizeBytes(join(MODELS_DIR, 'Xenova/whisper-base.en'));
   const tinyAsrBytes = dirSizeBytes(join(MODELS_DIR, 'onnx-community/whisper-tiny.en'));
+  const distilAsrBytes = dirSizeBytes(join(MODELS_DIR, 'onnx-community/distil-small.en'));
   const ttsBytes = dirSizeBytes(join(MODELS_DIR, 'onnx-community/Kokoro-82M-v1.0-ONNX'));
   const vadBytes = dirSizeBytes(join(MODELS_DIR, 'onnx-community/silero-vad'));
   const ortBytes = dirSizeBytes(join(ROOT, 'apps/web/public/ort'));
+
+  const accentEvalPath = join(EVAL_DIR, 'accent_benchmark.json');
+  let humanAccentData = null;
+  if (existsSync(accentEvalPath)) {
+    humanAccentData = JSON.parse(readFileSync(accentEvalPath, 'utf8'));
+  }
+  const bestAccentModel =
+    humanAccentData?.models?.find((m) => m.packId === 'distil-small.en') ??
+    humanAccentData?.models?.find((m) => m.packId === 'whisper-base.en') ??
+    null;
+
+  const perAccentWerMap = {};
+  if (bestAccentModel?.perAccentWer) {
+    for (const [accName, stats] of Object.entries(bestAccentModel.perAccentWer)) {
+      perAccentWerMap[accName] = stats.filtered_wer_percent;
+    }
+  }
 
   const medianAsrLat = median(asrLatencies);
   const medianAudioDur = median(asrDurations);
@@ -284,9 +302,9 @@ async function main() {
         'Node.js process.memoryUsage().rss delta between pre-model baseline and post-ASR+TTS execution',
     },
     asr: {
-      baseline_wer_percent: null,
-      custom_wer_percent: null,
-      per_accent_wer_percent: {},
+      baseline_wer_percent: bestAccentModel?.overallBaselineWerPercent ?? null,
+      custom_wer_percent: bestAccentModel?.overallFilteredWerPercent ?? null,
+      per_accent_wer_percent: perAccentWerMap,
       technical_accuracy_percent: null,
       numeric_id_unit_accuracy_percent: null,
       cold_start_ms: asrColdStartMs,
@@ -308,15 +326,16 @@ async function main() {
     resources: {
       total_model_download_bytes: baseAsrBytes + ttsBytes + vadBytes,
       lightweight_pack_download_bytes: tinyAsrBytes + ttsBytes + vadBytes,
-      total_installed_asset_bytes: baseAsrBytes + tinyAsrBytes + ttsBytes + vadBytes,
+      high_accuracy_pack_download_bytes: distilAsrBytes + ttsBytes + vadBytes,
+      total_installed_asset_bytes: baseAsrBytes + tinyAsrBytes + distilAsrBytes + ttsBytes + vadBytes,
       runtime_dependency_bytes: ortBytes,
       peak_incremental_memory_mb: peakIncrementalMemoryMb,
     },
     notes: [
-      'Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT reported as human English/accent WER scores; baseline_wer_percent, custom_wer_percent, and per_accent_wer_percent remain null until real consented human speaker recordings are evaluated.',
+      'Real human accent WER metrics in asr.baseline_wer_percent, asr.custom_wer_percent, and asr.per_accent_wer_percent come from DTU54DL/common-accent (MIT) and PolyAI/minds14 (CC-BY-4.0) via evaluation/accent_benchmark.json.',
+      'Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT counted as human WER; round-trip technical sanity comparisons are stored separately in evaluation/baseline_vs_custom.json.',
       `Sequential phase RSS deltas (Node onnxruntime-node): TTS phase=${ttsPeakRssMb} MB; ASR phase=${asrIncrementalMb} MB; process total delta=${peakIncrementalMemoryMb} MB.`,
       `Silence guard test passed: isSilence=${silenceCheck.isSilence} (0 hallucinated characters).`,
-      `Round-trip sanity benchmark (TTS->ASR on T01..T12) recorded separately in evaluation/baseline_vs_custom.json.`,
     ],
   };
 
@@ -357,6 +376,22 @@ async function main() {
         android_binding: 'whisper.rn (ggml-tiny.en-q5_1.bin)',
         ios_binding: 'whisper.rn (ggml-tiny.en-q5_1.bin)',
         expo_hermes_notes: 'Keeps combined ASR+TTS+VAD total pack under 150 MB preferred target (~125.7 MiB)',
+      },
+      {
+        role: 'asr_high_accuracy_pack',
+        name: 'onnx-community/distil-small.en',
+        version_or_revision: 'main (ONNX quantized)',
+        format: 'ONNX',
+        quantization: 'q8 (encoder_model_quantized + decoder_model_merged_quantized)',
+        source_url: 'https://huggingface.co/onnx-community/distil-small.en',
+        sha256: `encoder:${findAsset('onnx-community/distil-small.en', 'onnx/encoder_model_quantized.onnx')?.actualSha256 ?? ''} | decoder:${findAsset('onnx-community/distil-small.en', 'onnx/decoder_model_merged_quantized.onnx')?.actualSha256 ?? ''}`,
+        download_bytes: distilAsrBytes,
+        installed_bytes: distilAsrBytes,
+        license_spdx_or_terms: 'MIT (distil-whisper/distil-small.en)',
+        runtime: '@huggingface/transformers 4.3.2 (onnxruntime-web WASM/WebGPU)',
+        android_binding: 'whisper.rn (ggml-distil-small.en-q5_1.bin or ONNX Runtime RN)',
+        ios_binding: 'whisper.rn (ggml-distil-small.en-q5_1.bin or ONNX Runtime RN)',
+        expo_hermes_notes: 'Keeps combined High-Accuracy ASR+TTS+VAD pack under 300 MB reference target (~250.8 MiB)',
       },
       {
         role: 'tts',

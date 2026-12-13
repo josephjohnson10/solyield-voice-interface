@@ -19,17 +19,25 @@ describe('Context-Gated Domain Adaptation', () => {
     expect(kwh.adaptedText).toContain('derating');
 
     const bess = applyDomainAdaptation(
-      'Battery b e s s zero seven is charging at 5kW. Also BESS-0-7 on MPPT2.',
+      'Battery b e s s zero seven is charging at 5kW. Also BESS0, 7 on MPPT2.',
       { domain: 'battery' },
     );
     expect(bess.adaptedText).toContain('BESS');
     expect(bess.adaptedText).toContain('5 kW');
     expect(bess.adaptedText).toContain('BESS-07');
 
-    const mppt2 = applyDomainAdaptation('On MPPT2 string 1 reads 650 V DC.', {
+    const mppt2 = applyDomainAdaptation('On MPPT2 string 1 reads 650 volts DC.', {
       domain: 'electrical',
     });
     expect(mppt2.adaptedText).toBe('On MPPT 2 string 1 reads 650 V DC.');
+
+    const ids = applyDomainAdaptation('Site P.V. 1024 and SY006 alarm 0 3 9 at 85% s o c.', {
+      domain: 'solar',
+    });
+    expect(ids.adaptedText).toContain('PV-1024');
+    expect(ids.adaptedText).toContain('SY-006');
+    expect(ids.adaptedText).toContain('alarm 039');
+    expect(ids.adaptedText).toContain('SOC');
   });
 
   it('never overcorrects general prose (A11 / A12 safety)', () => {

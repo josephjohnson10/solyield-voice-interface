@@ -33,6 +33,22 @@
       "expo_hermes_notes": "Keeps combined ASR+TTS+VAD total pack under 150 MB preferred target (~125.7 MiB)"
     },
     {
+      "role": "asr_high_accuracy_pack",
+      "name": "onnx-community/distil-small.en",
+      "version_or_revision": "main (ONNX quantized)",
+      "format": "ONNX",
+      "quantization": "q8 (encoder_model_quantized + decoder_model_merged_quantized)",
+      "source_url": "https://huggingface.co/onnx-community/distil-small.en",
+      "sha256": "encoder:dae677b93ca77f911d858238e277026fa8f95a94cb899ea443ec78ee62726edf | decoder:fdeac2c9dd3a468c5f3eb875b21f90f4a291e94599f7db66ceba573bfaf0ec20",
+      "download_bytes": 174760517,
+      "installed_bytes": 174760517,
+      "license_spdx_or_terms": "MIT (distil-whisper/distil-small.en)",
+      "runtime": "@huggingface/transformers 4.3.2 (onnxruntime-web WASM/WebGPU)",
+      "android_binding": "whisper.rn (ggml-distil-small.en-q5_1.bin or ONNX Runtime RN)",
+      "ios_binding": "whisper.rn (ggml-distil-small.en-q5_1.bin or ONNX Runtime RN)",
+      "expo_hermes_notes": "Keeps combined High-Accuracy ASR+TTS+VAD pack under 300 MB reference target (~250.8 MiB)"
+    },
+    {
       "role": "tts",
       "name": "onnx-community/Kokoro-82M-v1.0-ONNX",
       "version_or_revision": "main (q8f16)",

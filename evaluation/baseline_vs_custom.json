@@ -6,15 +6,21 @@
       "domain": "solar",
       "referenceText": "Site PV-1024 generated 125.4 kWh yesterday, against an expected 140 kWh.",
       "baselineRaw": "Site PV 1024 generated 125.4 kilowatt hours yesterday against an expected 140 kilowatt-hours.",
-      "customizedText": "Site PV 1024 generated 125.4 kWh yesterday, against an expected 140 kWh.",
-      "appliedCorrections": [],
-      "baselineLatencyMs": 805,
-      "customizedLatencyMs": 580,
+      "customizedText": "Site PV-1024 generated 125.4 kWh yesterday, against and expected 140 kWh.",
+      "appliedCorrections": [
+        {
+          "from": "PV 1024",
+          "to": "PV-1024",
+          "rule": "pv_id_hyphen"
+        }
+      ],
+      "baselineLatencyMs": 774,
+      "customizedLatencyMs": 713,
       "audioDurationMs": 10975,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineWerOnRoundtrip": 45.45,
-      "customizedWerOnRoundtrip": 18.18
+      "customizedWerOnRoundtrip": 9.09
     },
     {
       "id": "T02",
@@ -29,8 +35,8 @@
           "rule": "protected_case:inverter"
         }
       ],
-      "baselineLatencyMs": 435,
-      "customizedLatencyMs": 455,
+      "baselineLatencyMs": 450,
+      "customizedLatencyMs": 460,
       "audioDurationMs": 7025,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -42,21 +48,31 @@
       "domain": "electrical",
       "referenceText": "MPPT 2: string 1 = 650 V DC; string 2 = 320 V DC.",
       "baselineRaw": "MPPT2, string 1 equals 650 volts DC, string 2 equals 320 volts DC.",
-      "customizedText": "MPPT 2, string 1 equals 650 volts DC, string 2 equals 320 volts DC.",
+      "customizedText": "MPPT 2, string 1 equals 650 V DC, string 2 equals 320 V DC.",
       "appliedCorrections": [
         {
           "from": "MPPT2",
           "to": "MPPT 2",
           "rule": "mppt_digit_spacing"
+        },
+        {
+          "from": "650 volts DC",
+          "to": "650 V DC",
+          "rule": "volts_dc_ac_normalize"
+        },
+        {
+          "from": "320 volts DC",
+          "to": "320 V DC",
+          "rule": "volts_dc_ac_normalize"
         }
       ],
-      "baselineLatencyMs": 402,
-      "customizedLatencyMs": 467,
+      "baselineLatencyMs": 419,
+      "customizedLatencyMs": 510,
       "audioDurationMs": 8250,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineWerOnRoundtrip": 50,
-      "customizedWerOnRoundtrip": 33.33
+      "customizedWerOnRoundtrip": 16.67
     },
     {
       "id": "T04",
@@ -71,8 +87,8 @@
           "rule": "unit_kw_spacing"
         }
       ],
-      "baselineLatencyMs": 452,
-      "customizedLatencyMs": 493,
+      "baselineLatencyMs": 605,
+      "customizedLatencyMs": 513,
       "audioDurationMs": 9275,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -86,8 +102,8 @@
       "baselineRaw": "Alarm 039, insulation fault. Do not restart until a qualified technician clears the fault.",
       "customizedText": "Alarm 039, insulation fault. Do not restart until a qualified technician clears the fault.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 434,
-      "customizedLatencyMs": 463,
+      "baselineLatencyMs": 435,
+      "customizedLatencyMs": 468,
       "audioDurationMs": 7525,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -102,13 +118,13 @@
       "customizedText": "BESS-07 has 50 kWh of storage and is charging at 5 kW.",
       "appliedCorrections": [
         {
-          "from": "BESS-0-7",
+          "from": "BESS0, 7",
           "to": "BESS-07",
           "rule": "bess_id_spacing"
         }
       ],
-      "baselineLatencyMs": 441,
-      "customizedLatencyMs": 470,
+      "baselineLatencyMs": 460,
+      "customizedLatencyMs": 473,
       "audioDurationMs": 6900,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -119,16 +135,16 @@
       "id": "T07",
       "domain": "billing",
       "referenceText": "**Invoice:** INR 12,500. Discount: 15%, not 50%.",
-      "baselineRaw": "Invise 12,500 rupees. Discount 15%, not 50%.",
-      "customizedText": "Invise 12,500 rupees. Discount, 15%, not 50%.",
+      "baselineRaw": "invoice 12,500 rupees. Discount 15%, not 50%.",
+      "customizedText": "Invoice, 12,500 rupees. Discount, 15%, not 50%.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 637,
-      "customizedLatencyMs": 427,
-      "audioDurationMs": 6525,
+      "baselineLatencyMs": 366,
+      "customizedLatencyMs": 443,
+      "audioDurationMs": 6600,
       "baselineCriticalScorePercent": 66.67,
       "customizedCriticalScorePercent": 66.67,
-      "baselineWerOnRoundtrip": 50,
-      "customizedWerOnRoundtrip": 50
+      "baselineWerOnRoundtrip": 37.5,
+      "customizedWerOnRoundtrip": 37.5
     },
     {
       "id": "T08",
@@ -143,8 +159,8 @@
           "rule": "unit_mwp_spacing"
         }
       ],
-      "baselineLatencyMs": 406,
-      "customizedLatencyMs": 470,
+      "baselineLatencyMs": 407,
+      "customizedLatencyMs": 457,
       "audioDurationMs": 6325,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -156,10 +172,16 @@
       "domain": "service",
       "referenceText": "Inspection for SY-006: 12 January 2027, 09:15 AM IST.",
       "baselineRaw": "Inspection 4-sy-006. 12th of January, 2027. 915-AMIST.",
-      "customizedText": "Inspection for SY006, 12th of January, 2027, 915 AM IST.",
-      "appliedCorrections": [],
-      "baselineLatencyMs": 446,
-      "customizedLatencyMs": 485,
+      "customizedText": "Inspection for SY-006. 12th of January, 2027, 915 AM IST.",
+      "appliedCorrections": [
+        {
+          "from": "SY006",
+          "to": "SY-006",
+          "rule": "sy_id_hyphen"
+        }
+      ],
+      "baselineLatencyMs": 438,
+      "customizedLatencyMs": 463,
       "audioDurationMs": 7875,
       "baselineCriticalScorePercent": 33.33,
       "customizedCriticalScorePercent": 33.33,
@@ -173,8 +195,8 @@
       "baselineRaw": "Output decreased by 20%, but the cause is not confirmed.",
       "customizedText": "Output decreased by 20%, but the cause is not confirmed.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 359,
-      "customizedLatencyMs": 418,
+      "baselineLatencyMs": 364,
+      "customizedLatencyMs": 473,
       "audioDurationMs": 4675,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -188,8 +210,8 @@
       "baselineRaw": "The train is 20 minutes late. Meet at Platform 3, not 13.",
       "customizedText": "The train is 20 minutes late. Meet at Platform 3, not 13.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 396,
-      "customizedLatencyMs": 399,
+      "baselineLatencyMs": 562,
+      "customizedLatencyMs": 412,
       "audioDurationMs": 5200,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -200,16 +222,22 @@
       "id": "T12",
       "domain": "electrical",
       "referenceText": "**Readings**\n- Voltage: 230 V AC\n- Current: 0.5 A\n- Power factor: 0.98",
-      "baselineRaw": "Readings Voltage 230 volts AC Current 0.5 amperes Power factor 0.98",
-      "customizedText": "Readings, voltage, 230 volts AC, current, 0.5 amperes, power factor 0.98.",
-      "appliedCorrections": [],
-      "baselineLatencyMs": 419,
-      "customizedLatencyMs": 517,
+      "baselineRaw": "readings voltage 230 volts AC current 0.5 amperes power factor 0.98",
+      "customizedText": "Readings, voltage, 230 V AC, current, 0.5 amperes, power factor 0.98.",
+      "appliedCorrections": [
+        {
+          "from": "230 volts AC",
+          "to": "230 V AC",
+          "rule": "volts_dc_ac_normalize"
+        }
+      ],
+      "baselineLatencyMs": 407,
+      "customizedLatencyMs": 518,
       "audioDurationMs": 9775,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
       "baselineWerOnRoundtrip": 35.71,
-      "customizedWerOnRoundtrip": 42.86
+      "customizedWerOnRoundtrip": 35.71
     }
   ]
 }

@@ -23,20 +23,24 @@ const KOKORO_REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 const KOKORO_SR = 24000;
 
 let ttsModel: any = null;
+let activeBackend: 'webgpu' | 'wasm' = 'wasm';
 const voiceCache = new Map<string, Float32Array>();
 let activeRequestId: string | null = null;
 let cancelledRequestId: string | null = null;
 
-async function ensureModelLoaded(): Promise<{ coldStartMs: number }> {
-  if (ttsModel) return { coldStartMs: 0 };
+async function ensureModelLoaded(): Promise<{ coldStartMs: number; backend: 'webgpu' | 'wasm' }> {
+  if (ttsModel) return { coldStartMs: 0, backend: activeBackend };
   const t0 = performance.now();
+  // Kokoro model_q8f16.onnx requires WASM SIMD execution: WebGPU fp16/q8 kernels distort
+  // the duration predictor (producing 50s+ stretched audio and slow shader fallbacks).
   ttsModel = await StyleTextToSpeech2Model.from_pretrained(KOKORO_REPO, {
     model_file_name: 'model_q8f16',
     dtype: 'fp32',
     device: 'wasm',
     local_files_only: true,
   });
-  return { coldStartMs: Math.round(performance.now() - t0) };
+  activeBackend = 'wasm';
+  return { coldStartMs: Math.round(performance.now() - t0), backend: activeBackend };
 }
 
 async function loadVoice(voiceId: string): Promise<Float32Array> {
@@ -67,10 +71,10 @@ self.onmessage = async (event: MessageEvent) => {
   const { id, type, payload } = event.data ?? {};
   try {
     if (type === 'init') {
-      const { coldStartMs } = await ensureModelLoaded();
+      const { coldStartMs, backend } = await ensureModelLoaded();
       const voice = payload?.voice ?? 'af_heart';
       await loadVoice(voice);
-      self.postMessage({ id, ok: true, result: { coldStartMs, modelId: KOKORO_REPO } });
+      self.postMessage({ id, ok: true, result: { coldStartMs, backend, modelId: KOKORO_REPO } });
       return;
     }
 
@@ -99,7 +103,7 @@ self.onmessage = async (event: MessageEvent) => {
       const voiceEmbeddings = await loadVoice(voiceId);
 
       const { normalizedText } = normalizeTextForSpeech(rawText, { domain });
-      const chunks = splitTextIntoSpeechChunks(normalizedText, 220);
+      const chunks = splitTextIntoSpeechChunks(normalizedText, 135);
 
       const waveformParts: Float32Array[] = [];
       const phonemeParts: string[] = [];

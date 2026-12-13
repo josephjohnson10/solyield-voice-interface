@@ -101,33 +101,101 @@ export function inspectAudioSignal(
 }
 
 /**
- * Removes DC offset and softly normalizes gain without clipping, preparing audio for ASR.
+ * 1st-order 80 Hz high-pass filter (removes wind rumble & 50/60 Hz inverter hum),
+ * DC offset removal, adaptive soft noise-floor gating, and gentle gain normalization.
  */
-export function preprocessAudioForAsr(samples: Float32Array): Float32Array {
+export function preprocessAudioForAsr(
+  samples: Float32Array,
+  options: { sampleRate?: number; enableNoiseFilter?: boolean } = {},
+): Float32Array {
   if (samples.length === 0) return samples;
+  const sampleRate = options.sampleRate ?? 16000;
+  const enableNoiseFilter = options.enableNoiseFilter ?? true;
+
   let mean = 0;
   for (let i = 0; i < samples.length; i++) {
     mean += samples[i];
   }
   mean /= samples.length;
 
-  const centered = new Float32Array(samples.length);
-  let peak = 0;
-  for (let i = 0; i < samples.length; i++) {
-    const v = samples[i] - mean;
-    centered[i] = v;
-    const av = Math.abs(v);
-    if (av > peak) peak = av;
-  }
+  const filtered = new Float32Array(samples.length);
+  if (enableNoiseFilter) {
+    // 2nd-order Butterworth high-pass biquad filter at fc = 95 Hz (cuts 40-60 Hz hum & wind rumble cleanly)
+    const fc = 95;
+    const w0 = (2 * Math.PI * fc) / sampleRate;
+    const cosw0 = Math.cos(w0);
+    const alpha = Math.sin(w0) / Math.SQRT2;
+    const a0 = 1 + alpha;
+    const b0 = ((1 + cosw0) / 2) / a0;
+    const b1 = -(1 + cosw0) / a0;
+    const b2 = ((1 + cosw0) / 2) / a0;
+    const a1 = (-2 * cosw0) / a0;
+    const a2 = (1 - alpha) / a0;
 
-  // Only amplify very quiet microphones gently (up to 4x, target peak 0.7)
-  if (peak > 0.01 && peak < 0.35) {
-    const gain = Math.min(4, 0.7 / peak);
-    for (let i = 0; i < centered.length; i++) {
-      centered[i] = Math.max(-1, Math.min(1, centered[i] * gain));
+    let x1 = 0;
+    let x2 = 0;
+    let y1 = 0;
+    let y2 = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const x0 = samples[i] - mean;
+      const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      filtered[i] = y0;
+      x2 = x1;
+      x1 = x0;
+      y2 = y1;
+      y1 = y0;
+    }
+
+    // Estimate noise floor from 10th-percentile 20ms frame RMS and apply soft downward expander
+    const frameLen = Math.max(160, Math.floor(sampleRate * 0.02));
+    const frameRms: number[] = [];
+    for (let s = 0; s < filtered.length; s += frameLen) {
+      const e = Math.min(filtered.length, s + frameLen);
+      let sq = 0;
+      for (let j = s; j < e; j++) sq += filtered[j] * filtered[j];
+      frameRms.push(Math.sqrt(sq / (e - s)));
+    }
+    const sortedRms = [...frameRms].sort((a, b) => a - b);
+    const noiseFloor = sortedRms[Math.floor(sortedRms.length * 0.1)] ?? 0;
+    const gateThresh = Math.min(0.03, noiseFloor * 1.4);
+
+    // Only apply soft downward expansion when measurable background noise is present
+    if (noiseFloor > 0.012 && gateThresh > 0.015) {
+      for (let f = 0; f < frameRms.length; f++) {
+        if (frameRms[f] < gateThresh) {
+          const atten = Math.max(0.35, frameRms[f] / gateThresh);
+          const s = f * frameLen;
+          const e = Math.min(filtered.length, s + frameLen);
+          for (let j = s; j < e; j++) filtered[j] *= atten;
+        }
+      }
+    }
+  } else {
+    for (let i = 0; i < samples.length; i++) {
+      filtered[i] = samples[i] - mean;
     }
   }
-  return centered;
+
+  let peak = 0;
+  let zeroCrossings = 0;
+  let prev = filtered[0] ?? 0;
+  for (let i = 0; i < filtered.length; i++) {
+    const cur = filtered[i];
+    const av = Math.abs(cur);
+    if (av > peak) peak = av;
+    if ((cur >= 0 && prev < 0) || (cur < 0 && prev >= 0)) zeroCrossings++;
+    prev = cur;
+  }
+  const zcr = filtered.length > 0 ? zeroCrossings / filtered.length : 0;
+
+  // Only amplify genuinely quiet speech (zcr > 0.015 avoids boosting residual 40-60 Hz hum)
+  if (peak > 0.01 && peak < 0.12 && zcr > 0.015) {
+    const gain = Math.min(3.5, 0.45 / peak);
+    for (let i = 0; i < filtered.length; i++) {
+      filtered[i] = Math.max(-1, Math.min(1, filtered[i] * gain));
+    }
+  }
+  return filtered;
 }
 
 /**

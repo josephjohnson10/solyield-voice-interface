@@ -15,7 +15,7 @@ if (existsSync(zipPath)) {
 }
 
 execSync(
-  `zip -r -q "${zipPath}" . -x "node_modules/*" "*/node_modules/*" ".git/*" "*/dist/*" "dist/*" "apps/web/public/models/*" "apps/web/public/ort/*" "*.log"`,
+  `zip -r -q "${zipPath}" . -x "node_modules/*" "*/node_modules/*" ".git/*" "*/dist/*" "dist/*" "apps/web/public/models/*" "apps/web/public/ort/*" "temp/*" "*.log"`,
   { cwd: ROOT, stdio: 'inherit' },
 );
 

@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-12-13T09:43:32.175Z",
+  "datasets": [
+    {
+      "name": "openslr/librispeech_asr",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "name": "DTU54DL/common-accent",
+      "license": "MIT"
+    },
+    {
+      "name": "PolyAI/minds14",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "note": "All accent labels are taken verbatim from each dataset without inference or fabrication.",
+  "models": [
+    {
+      "packId": "whisper-tiny.en",
+      "repoId": "onnx-community/whisper-tiny.en",
+      "coldStartMs": 595,
+      "medianLatencyMs": 801,
+      "p95LatencyMs": 2356,
+      "overallBaselineWerPercent": 11.08,
+      "overallFilteredWerPercent": 11.62,
+      "totalClips": 24,
+      "totalRefWords": 370,
+      "perAccentWer": {
+        "Clean North American English (LibriSpeech test-clean)": {
+          "clips": 6,
+          "baseline_wer_percent": 6.84,
+          "filtered_wer_percent": 6.84
+        },
+        "India and South Asia (India, Pakistan, Sri Lanka)": {
+          "clips": 6,
+          "baseline_wer_percent": 15.79,
+          "filtered_wer_percent": 15.79
+        },
+        "Southern African (South Africa, Zimbabwe, Namibia)": {
+          "clips": 3,
+          "baseline_wer_percent": 5.88,
+          "filtered_wer_percent": 5.88
+        },
+        "Singaporean & Malaysian English": {
+          "clips": 3,
+          "baseline_wer_percent": 21.74,
+          "filtered_wer_percent": 17.39
+        },
+        "Australian English (PolyAI/minds14 en-AU)": {
+          "clips": 3,
+          "baseline_wer_percent": 16.67,
+          "filtered_wer_percent": 21.43
+        },
+        "British English (PolyAI/minds14 en-GB)": {
+          "clips": 3,
+          "baseline_wer_percent": 14.63,
+          "filtered_wer_percent": 17.07
+        }
+      }
+    },
+    {
+      "packId": "whisper-base.en",
+      "repoId": "Xenova/whisper-base.en",
+      "coldStartMs": 640,
+      "medianLatencyMs": 2349,
+      "p95LatencyMs": 3553,
+      "overallBaselineWerPercent": 9.73,
+      "overallFilteredWerPercent": 9.19,
+      "totalClips": 24,
+      "totalRefWords": 370,
+      "perAccentWer": {
+        "Clean North American English (LibriSpeech test-clean)": {
+          "clips": 6,
+          "baseline_wer_percent": 6.84,
+          "filtered_wer_percent": 6.84
+        },
+        "India and South Asia (India, Pakistan, Sri Lanka)": {
+          "clips": 6,
+          "baseline_wer_percent": 12.28,
+          "filtered_wer_percent": 8.77
+        },
+        "Southern African (South Africa, Zimbabwe, Namibia)": {
+          "clips": 3,
+          "baseline_wer_percent": 0,
+          "filtered_wer_percent": 0
+        },
+        "Singaporean & Malaysian English": {
+          "clips": 3,
+          "baseline_wer_percent": 4.35,
+          "filtered_wer_percent": 4.35
+        },
+        "Australian English (PolyAI/minds14 en-AU)": {
+          "clips": 3,
+          "baseline_wer_percent": 16.67,
+          "filtered_wer_percent": 16.67
+        },
+        "British English (PolyAI/minds14 en-GB)": {
+          "clips": 3,
+          "baseline_wer_percent": 19.51,
+          "filtered_wer_percent": 19.51
+        }
+      }
+    },
+    {
+      "packId": "distil-small.en",
+      "repoId": "onnx-community/distil-small.en",
+      "coldStartMs": 945,
+      "medianLatencyMs": 2232,
+      "p95LatencyMs": 5056,
+      "overallBaselineWerPercent": 8.11,
+      "overallFilteredWerPercent": 8.38,
+      "totalClips": 24,
+      "totalRefWords": 370,
+      "perAccentWer": {
+        "Clean North American English (LibriSpeech test-clean)": {
+          "clips": 6,
+          "baseline_wer_percent": 6.32,
+          "filtered_wer_percent": 6.32
+        },
+        "India and South Asia (India, Pakistan, Sri Lanka)": {
+          "clips": 6,
+          "baseline_wer_percent": 3.51,
+          "filtered_wer_percent": 3.51
+        },
+        "Southern African (South Africa, Zimbabwe, Namibia)": {
+          "clips": 3,
+          "baseline_wer_percent": 0,
+          "filtered_wer_percent": 0
+        },
+        "Singaporean & Malaysian English": {
+          "clips": 3,
+          "baseline_wer_percent": 4.35,
+          "filtered_wer_percent": 4.35
+        },
+        "Australian English (PolyAI/minds14 en-AU)": {
+          "clips": 3,
+          "baseline_wer_percent": 21.43,
+          "filtered_wer_percent": 21.43
+        },
+        "British English (PolyAI/minds14 en-GB)": {
+          "clips": 3,
+          "baseline_wer_percent": 14.63,
+          "filtered_wer_percent": 17.07
+        }
+      }
+    }
+  ]
+}

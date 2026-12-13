@@ -172,6 +172,59 @@ export const MODEL_ASSETS = [
     license: 'Apache-2.0',
   },
 
+  // ASR High-Accuracy Accent Pack: onnx-community/distil-small.en (MIT, Small-tier 244M encoder)
+  {
+    pack: 'distil-small.en',
+    role: 'asr',
+    repo: 'onnx-community/distil-small.en',
+    file: 'config.json',
+    license: 'MIT',
+  },
+  {
+    pack: 'distil-small.en',
+    role: 'asr',
+    repo: 'onnx-community/distil-small.en',
+    file: 'generation_config.json',
+    license: 'MIT',
+  },
+  {
+    pack: 'distil-small.en',
+    role: 'asr',
+    repo: 'onnx-community/distil-small.en',
+    file: 'preprocessor_config.json',
+    license: 'MIT',
+  },
+  {
+    pack: 'distil-small.en',
+    role: 'asr',
+    repo: 'onnx-community/distil-small.en',
+    file: 'tokenizer.json',
+    license: 'MIT',
+  },
+  {
+    pack: 'distil-small.en',
+    role: 'asr',
+    repo: 'onnx-community/distil-small.en',
+    file: 'tokenizer_config.json',
+    license: 'MIT',
+  },
+  {
+    pack: 'distil-small.en',
+    role: 'asr',
+    repo: 'onnx-community/distil-small.en',
+    file: 'onnx/encoder_model_quantized.onnx',
+    sha256: 'dae677b93ca77f911d858238e277026fa8f95a94cb899ea443ec78ee62726edf',
+    license: 'MIT',
+  },
+  {
+    pack: 'distil-small.en',
+    role: 'asr',
+    repo: 'onnx-community/distil-small.en',
+    file: 'onnx/decoder_model_merged_quantized.onnx',
+    sha256: 'fdeac2c9dd3a468c5f3eb875b21f90f4a291e94599f7db66ceba573bfaf0ec20',
+    license: 'MIT',
+  },
+
   // VAD: onnx-community/silero-vad (MIT)
   {
     pack: 'silero-vad',

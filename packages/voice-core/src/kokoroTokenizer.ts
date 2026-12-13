@@ -155,7 +155,7 @@ export function selectKokoroStyleSlice(
  * Splits normalized spoken text into clean sentence/clause chunks <= maxChars
  * so Kokoro generates fast time-to-first-audio without hitting the 510-token context limit.
  */
-export function splitTextIntoSpeechChunks(text: string, maxChars = 220): string[] {
+export function splitTextIntoSpeechChunks(text: string, maxChars = 135): string[] {
   const trimmed = text.trim();
   if (!trimmed) return [];
 
