@@ -7,5 +7,4 @@ build/
 apps/web/public/models/
 !apps/web/public/models/manifest.json
 apps/web/public/ort/
-samples/*.wav
 temp/

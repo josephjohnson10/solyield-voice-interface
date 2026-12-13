@@ -332,7 +332,8 @@ async function main() {
       peak_incremental_memory_mb: peakIncrementalMemoryMb,
     },
     notes: [
-      'Real human accent WER metrics in asr.baseline_wer_percent, asr.custom_wer_percent, and asr.per_accent_wer_percent come from DTU54DL/common-accent (MIT) and PolyAI/minds14 (CC-BY-4.0) via evaluation/accent_benchmark.json.',
+      'Real human accent WER metrics in asr.baseline_wer_percent, asr.custom_wer_percent, and asr.per_accent_wer_percent are measured on distil-small.en across 24 clips from LibriSpeech (CC-BY-4.0), DTU54DL/common-accent (MIT), and PolyAI/minds14 (CC-BY-4.0) — see evaluation/accent_benchmark.json (distil-small.en coldStart=945ms, medianLatency=2232ms).',
+      'ASR latency/RTF metrics above (cold_start_ms=311ms, median_latency_ms=468ms) reflect the default whisper-base.en q8 pack on T01..T12 audio.',
       'Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT counted as human WER; round-trip technical sanity comparisons are stored separately in evaluation/baseline_vs_custom.json.',
       `Sequential phase RSS deltas (Node onnxruntime-node): TTS phase=${ttsPeakRssMb} MB; ASR phase=${asrIncrementalMb} MB; process total delta=${peakIncrementalMemoryMb} MB.`,
       `Silence guard test passed: isSilence=${silenceCheck.isSilence} (0 hallucinated characters).`,
