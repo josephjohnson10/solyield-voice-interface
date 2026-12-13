@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+.DS_Store
+*.log
+.env*
+apps/web/public/models/
+!apps/web/public/models/manifest.json
+apps/web/public/ort/
+samples/*.wav
+temp/

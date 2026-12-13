@@ -1,0 +1,126 @@
+{
+  "coldStartMs": 810,
+  "voice": "af_heart",
+  "samples": [
+    {
+      "id": "T01",
+      "domain": "solar",
+      "inputText": "Site PV-1024 generated 125.4 kWh yesterday, against an expected 140 kWh.",
+      "normalizedText": "Site P V one zero two four generated one hundred twenty-five point four kilowatt-hours yesterday, against an expected one hundred forty kilowatt-hours.",
+      "firstAudioMs": 6156,
+      "totalSynthesisMs": 6156,
+      "durationMs": 10975,
+      "wavFile": "samples/T01.wav"
+    },
+    {
+      "id": "T02",
+      "domain": "solar",
+      "inputText": "Inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
+      "normalizedText": "Inverter three is rated at twenty-five kilowatts. Its output is currently eighteen point two kilowatts.",
+      "firstAudioMs": 1981,
+      "totalSynthesisMs": 3855,
+      "durationMs": 7025,
+      "wavFile": "samples/T02.wav"
+    },
+    {
+      "id": "T03",
+      "domain": "electrical",
+      "inputText": "MPPT 2: string 1 = 650 V DC; string 2 = 320 V DC.",
+      "normalizedText": "M P P T two: string one equals six hundred fifty volts D C; string two equals three hundred twenty volts D C.",
+      "firstAudioMs": 2685,
+      "totalSynthesisMs": 4460,
+      "durationMs": 8250,
+      "wavFile": "samples/T03.wav"
+    },
+    {
+      "id": "T04",
+      "domain": "battery",
+      "inputText": "SOC is 85%. The grid meter reads -2.5 kW; the sign convention is not confirmed.",
+      "normalizedText": "state of charge is eighty-five percent. The grid meter reads minus two point five kilowatts; the sign convention is not confirmed.",
+      "firstAudioMs": 1635,
+      "totalSynthesisMs": 5242,
+      "durationMs": 9275,
+      "wavFile": "samples/T04.wav"
+    },
+    {
+      "id": "T05",
+      "domain": "electrical",
+      "inputText": "Alarm 039: insulation fault. Do not restart until a qualified technician clears the fault.",
+      "normalizedText": "Alarm zero three nine: insulation fault. Do not restart until a qualified technician clears the fault.",
+      "firstAudioMs": 1817,
+      "totalSynthesisMs": 4106,
+      "durationMs": 7525,
+      "wavFile": "samples/T05.wav"
+    },
+    {
+      "id": "T06",
+      "domain": "battery",
+      "inputText": "BESS-07 has 50 kWh of storage and is charging at 5 kW.",
+      "normalizedText": "B E S S zero seven has fifty kilowatt-hours of storage and is charging at five kilowatts.",
+      "firstAudioMs": 3929,
+      "totalSynthesisMs": 3929,
+      "durationMs": 6900,
+      "wavFile": "samples/T06.wav"
+    },
+    {
+      "id": "T07",
+      "domain": "billing",
+      "inputText": "**Invoice:** INR 12,500. Discount: 15%, not 50%.",
+      "normalizedText": "Invoice: twelve thousand five hundred rupees. Discount: fifteen percent, not fifty percent.",
+      "firstAudioMs": 1722,
+      "totalSynthesisMs": 3524,
+      "durationMs": 6525,
+      "wavFile": "samples/T07.wav"
+    },
+    {
+      "id": "T08",
+      "domain": "solar",
+      "inputText": "The 5.2 MWp plant achieved a performance ratio of 0.82.",
+      "normalizedText": "The five point two megawatts peak plant achieved a performance ratio of zero point eight two.",
+      "firstAudioMs": 3605,
+      "totalSynthesisMs": 3605,
+      "durationMs": 6325,
+      "wavFile": "samples/T08.wav"
+    },
+    {
+      "id": "T09",
+      "domain": "service",
+      "inputText": "Inspection for SY-006: 12 January 2027, 09:15 AM IST.",
+      "normalizedText": "Inspection for S Y zero zero six: twelfth of January twenty twenty-seven, nine fifteen A M I S T.",
+      "firstAudioMs": 4817,
+      "totalSynthesisMs": 4817,
+      "durationMs": 7875,
+      "wavFile": "samples/T09.wav"
+    },
+    {
+      "id": "T10",
+      "domain": "solar",
+      "inputText": "Output decreased by 20%, but the cause is not confirmed.",
+      "normalizedText": "Output decreased by twenty percent, but the cause is not confirmed.",
+      "firstAudioMs": 2836,
+      "totalSynthesisMs": 2836,
+      "durationMs": 4675,
+      "wavFile": "samples/T10.wav"
+    },
+    {
+      "id": "T11",
+      "domain": "general",
+      "inputText": "The train is 20 minutes late. Meet at platform 3, not 13.",
+      "normalizedText": "The train is twenty minutes late. Meet at platform three, not thirteen.",
+      "firstAudioMs": 1614,
+      "totalSynthesisMs": 3538,
+      "durationMs": 5200,
+      "wavFile": "samples/T11.wav"
+    },
+    {
+      "id": "T12",
+      "domain": "electrical",
+      "inputText": "**Readings**\n- Voltage: 230 V AC\n- Current: 0.5 A\n- Power factor: 0.98",
+      "normalizedText": "Readings. Voltage: two hundred thirty volts A C. Current: zero point five amperes. Power factor: zero point nine eight",
+      "firstAudioMs": 1284,
+      "totalSynthesisMs": 6395,
+      "durationMs": 9775,
+      "wavFile": "samples/T12.wav"
+    }
+  ]
+}

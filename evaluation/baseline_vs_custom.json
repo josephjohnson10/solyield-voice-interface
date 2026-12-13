@@ -1,0 +1,215 @@
+{
+  "warning": "Round-trip TTS->ASR pipeline sanity comparison on T01..T12. Do NOT treat synthetic audio as real accent evaluation per Brief Section 14.",
+  "comparisons": [
+    {
+      "id": "T01",
+      "domain": "solar",
+      "referenceText": "Site PV-1024 generated 125.4 kWh yesterday, against an expected 140 kWh.",
+      "baselineRaw": "Site PV 1024 generated 125.4 kilowatt hours yesterday against an expected 140 kilowatt-hours.",
+      "customizedText": "Site PV 1024 generated 125.4 kWh yesterday, against an expected 140 kWh.",
+      "appliedCorrections": [],
+      "baselineLatencyMs": 805,
+      "customizedLatencyMs": 580,
+      "audioDurationMs": 10975,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 45.45,
+      "customizedWerOnRoundtrip": 18.18
+    },
+    {
+      "id": "T02",
+      "domain": "solar",
+      "referenceText": "Inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
+      "baselineRaw": "Inverter 3 is rated at 25 kilowatts. Its output is currently 18.2 kilowatts",
+      "customizedText": "inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
+      "appliedCorrections": [
+        {
+          "from": "Inverter",
+          "to": "inverter",
+          "rule": "protected_case:inverter"
+        }
+      ],
+      "baselineLatencyMs": 435,
+      "customizedLatencyMs": 455,
+      "audioDurationMs": 7025,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 15.38,
+      "customizedWerOnRoundtrip": 0
+    },
+    {
+      "id": "T03",
+      "domain": "electrical",
+      "referenceText": "MPPT 2: string 1 = 650 V DC; string 2 = 320 V DC.",
+      "baselineRaw": "MPPT2, string 1 equals 650 volts DC, string 2 equals 320 volts DC.",
+      "customizedText": "MPPT 2, string 1 equals 650 volts DC, string 2 equals 320 volts DC.",
+      "appliedCorrections": [
+        {
+          "from": "MPPT2",
+          "to": "MPPT 2",
+          "rule": "mppt_digit_spacing"
+        }
+      ],
+      "baselineLatencyMs": 402,
+      "customizedLatencyMs": 467,
+      "audioDurationMs": 8250,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 50,
+      "customizedWerOnRoundtrip": 33.33
+    },
+    {
+      "id": "T04",
+      "domain": "battery",
+      "referenceText": "SOC is 85%. The grid meter reads -2.5 kW; the sign convention is not confirmed.",
+      "baselineRaw": "State of charge is 85%. The grid meter reads minus 2.5 kilowatts. The sign convention is not confirmed.",
+      "customizedText": "State of charge is 85%. The grid meter reads minus 2.5 kW. The sign convention is not confirmed.",
+      "appliedCorrections": [
+        {
+          "from": "kilowatts",
+          "to": "kW",
+          "rule": "unit_kw_spacing"
+        }
+      ],
+      "baselineLatencyMs": 452,
+      "customizedLatencyMs": 493,
+      "audioDurationMs": 9275,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 40,
+      "customizedWerOnRoundtrip": 40
+    },
+    {
+      "id": "T05",
+      "domain": "electrical",
+      "referenceText": "Alarm 039: insulation fault. Do not restart until a qualified technician clears the fault.",
+      "baselineRaw": "Alarm 039, insulation fault. Do not restart until a qualified technician clears the fault.",
+      "customizedText": "Alarm 039, insulation fault. Do not restart until a qualified technician clears the fault.",
+      "appliedCorrections": [],
+      "baselineLatencyMs": 434,
+      "customizedLatencyMs": 463,
+      "audioDurationMs": 7525,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 0,
+      "customizedWerOnRoundtrip": 0
+    },
+    {
+      "id": "T06",
+      "domain": "battery",
+      "referenceText": "BESS-07 has 50 kWh of storage and is charging at 5 kW.",
+      "baselineRaw": "BESS0 7 has 50 kilowatt hours of storage and is charging at 5 kilowatts.",
+      "customizedText": "BESS-07 has 50 kWh of storage and is charging at 5 kW.",
+      "appliedCorrections": [
+        {
+          "from": "BESS-0-7",
+          "to": "BESS-07",
+          "rule": "bess_id_spacing"
+        }
+      ],
+      "baselineLatencyMs": 441,
+      "customizedLatencyMs": 470,
+      "audioDurationMs": 6900,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 41.67,
+      "customizedWerOnRoundtrip": 0
+    },
+    {
+      "id": "T07",
+      "domain": "billing",
+      "referenceText": "**Invoice:** INR 12,500. Discount: 15%, not 50%.",
+      "baselineRaw": "Invise 12,500 rupees. Discount 15%, not 50%.",
+      "customizedText": "Invise 12,500 rupees. Discount, 15%, not 50%.",
+      "appliedCorrections": [],
+      "baselineLatencyMs": 637,
+      "customizedLatencyMs": 427,
+      "audioDurationMs": 6525,
+      "baselineCriticalScorePercent": 66.67,
+      "customizedCriticalScorePercent": 66.67,
+      "baselineWerOnRoundtrip": 50,
+      "customizedWerOnRoundtrip": 50
+    },
+    {
+      "id": "T08",
+      "domain": "solar",
+      "referenceText": "The 5.2 MWp plant achieved a performance ratio of 0.82.",
+      "baselineRaw": "The 5.2 megawatts peak plant achieved a performance ratio of 0.82.",
+      "customizedText": "The 5.2 MWp plant achieved a performance ratio of 0.82.",
+      "appliedCorrections": [
+        {
+          "from": "megawatts peak",
+          "to": "MWp",
+          "rule": "unit_mwp_spacing"
+        }
+      ],
+      "baselineLatencyMs": 406,
+      "customizedLatencyMs": 470,
+      "audioDurationMs": 6325,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 20,
+      "customizedWerOnRoundtrip": 0
+    },
+    {
+      "id": "T09",
+      "domain": "service",
+      "referenceText": "Inspection for SY-006: 12 January 2027, 09:15 AM IST.",
+      "baselineRaw": "Inspection 4-sy-006. 12th of January, 2027. 915-AMIST.",
+      "customizedText": "Inspection for SY006, 12th of January, 2027, 915 AM IST.",
+      "appliedCorrections": [],
+      "baselineLatencyMs": 446,
+      "customizedLatencyMs": 485,
+      "audioDurationMs": 7875,
+      "baselineCriticalScorePercent": 33.33,
+      "customizedCriticalScorePercent": 33.33,
+      "baselineWerOnRoundtrip": 80,
+      "customizedWerOnRoundtrip": 50
+    },
+    {
+      "id": "T10",
+      "domain": "solar",
+      "referenceText": "Output decreased by 20%, but the cause is not confirmed.",
+      "baselineRaw": "Output decreased by 20%, but the cause is not confirmed.",
+      "customizedText": "Output decreased by 20%, but the cause is not confirmed.",
+      "appliedCorrections": [],
+      "baselineLatencyMs": 359,
+      "customizedLatencyMs": 418,
+      "audioDurationMs": 4675,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 0,
+      "customizedWerOnRoundtrip": 0
+    },
+    {
+      "id": "T11",
+      "domain": "general",
+      "referenceText": "The train is 20 minutes late. Meet at platform 3, not 13.",
+      "baselineRaw": "The train is 20 minutes late. Meet at Platform 3, not 13.",
+      "customizedText": "The train is 20 minutes late. Meet at Platform 3, not 13.",
+      "appliedCorrections": [],
+      "baselineLatencyMs": 396,
+      "customizedLatencyMs": 399,
+      "audioDurationMs": 5200,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 0,
+      "customizedWerOnRoundtrip": 0
+    },
+    {
+      "id": "T12",
+      "domain": "electrical",
+      "referenceText": "**Readings**\n- Voltage: 230 V AC\n- Current: 0.5 A\n- Power factor: 0.98",
+      "baselineRaw": "Readings Voltage 230 volts AC Current 0.5 amperes Power factor 0.98",
+      "customizedText": "Readings, voltage, 230 volts AC, current, 0.5 amperes, power factor 0.98.",
+      "appliedCorrections": [],
+      "baselineLatencyMs": 419,
+      "customizedLatencyMs": 517,
+      "audioDurationMs": 9775,
+      "baselineCriticalScorePercent": 100,
+      "customizedCriticalScorePercent": 100,
+      "baselineWerOnRoundtrip": 35.71,
+      "customizedWerOnRoundtrip": 42.86
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+[
+  {
+    "id": "T01",
+    "domain": "solar",
+    "text": "Site PV-1024 generated 125.4 kWh yesterday, against an expected 140 kWh.",
+    "example_spoken_text": "Site P V one zero two four generated one hundred twenty-five point four kilowatt-hours yesterday, against an expected one hundred forty kilowatt-hours.",
+    "critical_information": [
+      "PV-1024",
+      "125.4 kWh",
+      "140 kWh"
+    ]
+  },
+  {
+    "id": "T02",
+    "domain": "solar",
+    "text": "Inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
+    "example_spoken_text": "Inverter three is rated at twenty-five kilowatts. Its output is currently eighteen point two kilowatts.",
+    "critical_information": [
+      "25 kW",
+      "18.2 kW"
+    ]
+  },
+  {
+    "id": "T03",
+    "domain": "electrical",
+    "text": "MPPT 2: string 1 = 650 V DC; string 2 = 320 V DC.",
+    "example_spoken_text": "M P P T two. String one equals six hundred and fifty volts D C. String two equals three hundred and twenty volts D C.",
+    "critical_information": [
+      "MPPT 2",
+      "650 V DC",
+      "320 V DC"
+    ]
+  },
+  {
+    "id": "T04",
+    "domain": "battery",
+    "text": "SOC is 85%. The grid meter reads -2.5 kW; the sign convention is not confirmed.",
+    "example_spoken_text": "State of charge is eighty-five percent. The grid meter reads minus two point five kilowatts; the sign convention is not confirmed.",
+    "critical_information": [
+      "SOC",
+      "85%",
+      "-2.5 kW",
+      "not confirmed"
+    ]
+  },
+  {
+    "id": "T05",
+    "domain": "electrical",
+    "text": "Alarm 039: insulation fault. Do not restart until a qualified technician clears the fault.",
+    "example_spoken_text": "Alarm zero three nine: insulation fault. Do not restart until a qualified technician clears the fault.",
+    "critical_information": [
+      "039",
+      "do not restart"
+    ]
+  },
+  {
+    "id": "T06",
+    "domain": "battery",
+    "text": "BESS-07 has 50 kWh of storage and is charging at 5 kW.",
+    "example_spoken_text": "B E S S zero seven has fifty kilowatt-hours of storage and is charging at five kilowatts.",
+    "critical_information": [
+      "BESS-07",
+      "50 kWh",
+      "5 kW"
+    ]
+  },
+  {
+    "id": "T07",
+    "domain": "billing",
+    "text": "**Invoice:** INR 12,500. Discount: 15%, not 50%.",
+    "example_spoken_text": "Invoice: twelve thousand five hundred rupees. Discount: fifteen percent, not fifty percent.",
+    "critical_information": [
+      "12500 INR",
+      "15%",
+      "not 50%"
+    ]
+  },
+  {
+    "id": "T08",
+    "domain": "solar",
+    "text": "The 5.2 MWp plant achieved a performance ratio of 0.82.",
+    "example_spoken_text": "The five point two megawatts peak plant achieved a performance ratio of zero point eight two.",
+    "critical_information": [
+      "5.2 MWp",
+      "0.82"
+    ]
+  },
+  {
+    "id": "T09",
+    "domain": "service",
+    "text": "Inspection for SY-006: 12 January 2027, 09:15 AM IST.",
+    "example_spoken_text": "Inspection for S Y zero zero six: twelfth of January twenty twenty-seven, nine fifteen A M I S T.",
+    "critical_information": [
+      "SY-006",
+      "2027-01-12",
+      "09:15 AM IST"
+    ]
+  },
+  {
+    "id": "T10",
+    "domain": "solar",
+    "text": "Output decreased by 20%, but the cause is not confirmed.",
+    "example_spoken_text": "Output decreased by twenty percent, but the cause is not confirmed.",
+    "critical_information": [
+      "20%",
+      "not confirmed"
+    ]
+  },
+  {
+    "id": "T11",
+    "domain": "general",
+    "text": "The train is 20 minutes late. Meet at platform 3, not 13.",
+    "example_spoken_text": "The train is twenty minutes late. Meet at platform three, not thirteen.",
+    "critical_information": [
+      "20 minutes",
+      "platform 3",
+      "not 13"
+    ]
+  },
+  {
+    "id": "T12",
+    "domain": "electrical",
+    "text": "**Readings**\n- Voltage: 230 V AC\n- Current: 0.5 A\n- Power factor: 0.98",
+    "example_spoken_text": "Readings. Voltage: two hundred thirty volts A C. Current: zero point five amperes. Power factor: zero point nine eight.",
+    "critical_information": [
+      "230 V AC",
+      "0.5 A",
+      "0.98"
+    ]
+  }
+]

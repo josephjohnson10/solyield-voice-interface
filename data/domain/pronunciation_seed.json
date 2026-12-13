@@ -1,0 +1,41 @@
+{
+  "abbreviations": {
+    "SOC": "state of charge",
+    "MPPT": "M P P T",
+    "DC": "D C",
+    "AC": "A C",
+    "PV": "P V",
+    "BESS": "B E S S"
+  },
+  "units": {
+    "kW": {
+      "singular": "kilowatt",
+      "plural": "kilowatts"
+    },
+    "kWh": {
+      "singular": "kilowatt-hour",
+      "plural": "kilowatt-hours"
+    },
+    "kWp": {
+      "singular": "kilowatt peak",
+      "plural": "kilowatts peak"
+    },
+    "MWp": {
+      "singular": "megawatt peak",
+      "plural": "megawatts peak"
+    },
+    "V": {
+      "singular": "volt",
+      "plural": "volts"
+    },
+    "A": {
+      "singular": "ampere",
+      "plural": "amperes"
+    }
+  },
+  "notes": [
+    "Apply complete-token matching and longest unit first; protect identifiers before expansions.",
+    "Normalize numbers dynamically; do not map full sentences or memorized numbers.",
+    "Preserve original text separately. These are editable seed rules, not a complete implementation."
+  ]
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "term": "inverter",
+    "definition": "Converts DC power to AC power."
+  },
+  {
+    "term": "solar string",
+    "definition": "Series-connected photovoltaic modules; not a cord in solar context."
+  },
+  {
+    "term": "PV",
+    "definition": "Photovoltaic; P V in equipment identifiers."
+  },
+  {
+    "term": "MPPT",
+    "definition": "Maximum power point tracking; often spoken M P P T."
+  },
+  {
+    "term": "irradiance",
+    "definition": "Incident solar power per unit area, often W/m²."
+  },
+  {
+    "term": "soiling",
+    "definition": "Dirt or dust accumulation on modules."
+  },
+  {
+    "term": "shading",
+    "definition": "Reduction in incident sunlight due to obstruction."
+  },
+  {
+    "term": "curtailment",
+    "definition": "Intentional limitation of generation or export."
+  },
+  {
+    "term": "derating",
+    "definition": "Reduction of output below rated capability."
+  },
+  {
+    "term": "performance ratio",
+    "definition": "Dimensionless indicator of PV system performance."
+  },
+  {
+    "term": "generation",
+    "definition": "Electrical energy production in this domain."
+  },
+  {
+    "term": "insulation fault",
+    "definition": "Fault related to electrical insulation; do not infer cause."
+  },
+  {
+    "term": "voltage",
+    "definition": "Electrical potential difference, V."
+  },
+  {
+    "term": "current",
+    "definition": "Electric current, A; context matters."
+  },
+  {
+    "term": "power factor",
+    "definition": "Ratio of real power to apparent power; dimensionless."
+  },
+  {
+    "term": "circuit breaker",
+    "definition": "Protective switching device."
+  },
+  {
+    "term": "trip",
+    "definition": "Protective operation in electrical context; journey in travel."
+  },
+  {
+    "term": "overvoltage",
+    "definition": "Voltage above an applicable limit."
+  },
+  {
+    "term": "SOC",
+    "definition": "State of charge; commonly a percentage."
+  },
+  {
+    "term": "BESS",
+    "definition": "Battery energy storage system; preserve ID components."
+  },
+  {
+    "term": "grid import",
+    "definition": "Energy or power drawn from grid; sign convention varies."
+  },
+  {
+    "term": "grid export",
+    "definition": "Energy or power delivered to grid; sign convention varies."
+  },
+  {
+    "term": "peak demand",
+    "definition": "Maximum demand over a defined interval."
+  },
+  {
+    "term": "kW",
+    "definition": "Kilowatt, power."
+  },
+  {
+    "term": "kWh",
+    "definition": "Kilowatt-hour, energy."
+  },
+  {
+    "term": "kWp",
+    "definition": "Kilowatt peak, rated PV capacity."
+  },
+  {
+    "term": "MWp",
+    "definition": "Megawatt peak, rated PV capacity."
+  },
+  {
+    "term": "DC",
+    "definition": "Direct current; spoken D C."
+  },
+  {
+    "term": "AC",
+    "definition": "Alternating current; spoken A C."
+  },
+  {
+    "term": "alarm code",
+    "definition": "Identifier, preserve leading zeros."
+  }
+]

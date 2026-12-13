@@ -1,0 +1,44 @@
+{
+  "hardware": {
+    "device": "",
+    "os": "",
+    "browser_runtime": "",
+    "cpu_gpu": "",
+    "ram_mb": null
+  },
+  "conditions": {
+    "external_network_blocked": null,
+    "uncached_inputs": true,
+    "warmup_runs": null,
+    "measured_runs": null,
+    "memory_measurement_method": ""
+  },
+  "asr": {
+    "baseline_wer_percent": null,
+    "custom_wer_percent": null,
+    "per_accent_wer_percent": {},
+    "technical_accuracy_percent": null,
+    "numeric_id_unit_accuracy_percent": null,
+    "cold_start_ms": null,
+    "median_latency_ms": null,
+    "p95_latency_ms": null,
+    "audio_duration_ms": null,
+    "real_time_factor": null
+  },
+  "tts": {
+    "cold_start_ms": null,
+    "median_first_audio_ms": null,
+    "p95_first_audio_ms": null,
+    "median_total_synthesis_ms": null,
+    "p95_total_synthesis_ms": null,
+    "technical_checks_passed": null,
+    "technical_checks_total": null
+  },
+  "resources": {
+    "total_model_download_bytes": null,
+    "total_installed_asset_bytes": null,
+    "runtime_dependency_bytes": null,
+    "peak_incremental_memory_mb": null
+  },
+  "notes": []
+}

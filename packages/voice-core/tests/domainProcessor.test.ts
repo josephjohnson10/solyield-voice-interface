@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { applyDomainAdaptation, buildDomainPrompt } from '../src/domainProcessor.js';
+
+describe('Context-Gated Domain Adaptation', () => {
+  it('fixes domain acronyms and typos when solar/electrical/battery context is active', () => {
+    const mppt = applyDomainAdaptation(
+      'On m p p t two, string one reads 650 volts d c.',
+      { domain: 'solar', protectedTerms: ['MPPT', 'DC'] },
+    );
+    expect(mppt.adaptedText).toContain('MPPT');
+    expect(mppt.adaptedText).toContain('DC');
+    expect(mppt.appliedCorrections.length).toBeGreaterThanOrEqual(2);
+
+    const kwh = applyDomainAdaptation(
+      'The plant generated 125.4 kilowatt hours and inverter is de rating.',
+      { domain: 'solar' },
+    );
+    expect(kwh.adaptedText).toContain('125.4 kWh');
+    expect(kwh.adaptedText).toContain('derating');
+
+    const bess = applyDomainAdaptation(
+      'Battery b e s s zero seven is charging at 5kW. Also BESS-0-7 on MPPT2.',
+      { domain: 'battery' },
+    );
+    expect(bess.adaptedText).toContain('BESS');
+    expect(bess.adaptedText).toContain('5 kW');
+    expect(bess.adaptedText).toContain('BESS-07');
+
+    const mppt2 = applyDomainAdaptation('On MPPT2 string 1 reads 650 V DC.', {
+      domain: 'electrical',
+    });
+    expect(mppt2.adaptedText).toBe('On MPPT 2 string 1 reads 650 V DC.');
+  });
+
+  it('never overcorrects general prose (A11 / A12 safety)', () => {
+    const a11 = applyDomainAdaptation(
+      'The train is delayed by twenty minutes. Please meet me at platform three, not platform thirteen.',
+      { domain: 'general' },
+    );
+    expect(a11.adaptedText).toBe(
+      'The train is delayed by twenty minutes. Please meet me at platform three, not platform thirteen.',
+    );
+    expect(a11.appliedCorrections).toHaveLength(0);
+
+    const a12 = applyDomainAdaptation(
+      'The string on my bag is damaged. I need a new one before tomorrow.',
+      { domain: 'general' },
+    );
+    expect(a12.adaptedText).not.toContain('solar string');
+    expect(a12.appliedCorrections).toHaveLength(0);
+  });
+
+  it('flags speaker uncertainty and repetition artifacts without inventing values', () => {
+    const a15 = applyDomainAdaptation(
+      'The label says S G one one zero C X. I cannot read the last digit of the serial number.',
+      { domain: 'service' },
+    );
+    expect(a15.uncertaintyFlags).toContain('speaker_expressed_uncertainty');
+
+    const prompt = buildDomainPrompt({ domain: 'solar', protectedTerms: ['PV-1024', 'MPPT'] });
+    expect(prompt).toContain('PV-1024');
+    expect(prompt).toContain('MPPT');
+  });
+});

@@ -1,0 +1,99 @@
+{
+  "models": [
+    {
+      "role": "asr_default",
+      "name": "Xenova/whisper-base.en",
+      "version_or_revision": "main (ONNX int8/uint8 quantized)",
+      "format": "ONNX",
+      "quantization": "q8 (encoder_model_quantized + decoder_model_merged_quantized)",
+      "source_url": "https://huggingface.co/Xenova/whisper-base.en",
+      "sha256": "encoder:d0d4e59e2842617b39787cece73d7e8f76f99b1697d3386c0e682eca2269f4a1 | decoder:a25afc5858a20aabb7652cb2d555996ebe10691a69bbdb423d5073d52f060325",
+      "download_bytes": 79041253,
+      "installed_bytes": 79041253,
+      "license_spdx_or_terms": "Apache-2.0 (Transformers.js ONNX export) / MIT (OpenAI Whisper weights)",
+      "runtime": "@huggingface/transformers 4.3.2 (onnxruntime-web WASM)",
+      "android_binding": "whisper.rn (ggml-base.en-q5_1.bin via JNI/ARM64 NEON)",
+      "ios_binding": "whisper.rn (ggml-base.en-q5_1.bin via Obj-C++ JSI / Metal / CoreML)",
+      "expo_hermes_notes": "Requires Expo Development Build / Prebuild (`withOfflineVoice` plugin); pure JS logic runs on Hermes"
+    },
+    {
+      "role": "asr_lightweight_pack",
+      "name": "onnx-community/whisper-tiny.en",
+      "version_or_revision": "main (ONNX quantized)",
+      "format": "ONNX",
+      "quantization": "q8 (encoder_model_quantized + decoder_model_merged_quantized)",
+      "source_url": "https://huggingface.co/onnx-community/whisper-tiny.en",
+      "sha256": "encoder:e93ec822f16a8fd264e7de972ad17d615ea7334b75a52d54c50c2e18dd503a25 | decoder:c0592d0749413c960569e1c7fb806b060d5d18f3ebad4a95cbf9a77dc6e9be52",
+      "download_bytes": 43536374,
+      "installed_bytes": 43536374,
+      "license_spdx_or_terms": "Apache-2.0 / MIT (OpenAI Whisper)",
+      "runtime": "@huggingface/transformers 4.3.2 (onnxruntime-web WASM)",
+      "android_binding": "whisper.rn (ggml-tiny.en-q5_1.bin)",
+      "ios_binding": "whisper.rn (ggml-tiny.en-q5_1.bin)",
+      "expo_hermes_notes": "Keeps combined ASR+TTS+VAD total pack under 150 MB preferred target (~125.7 MiB)"
+    },
+    {
+      "role": "tts",
+      "name": "onnx-community/Kokoro-82M-v1.0-ONNX",
+      "version_or_revision": "main (q8f16)",
+      "format": "ONNX",
+      "quantization": "q8f16 (model_q8f16.onnx)",
+      "source_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+      "sha256": "04c658aec1b6008857c2ad10f8c589d4180d0ec427e7e6118ceb487e215c3cd0",
+      "download_bytes": 87603959,
+      "installed_bytes": 87603959,
+      "license_spdx_or_terms": "Apache-2.0 (weights, ONNX export, and voicepacks af_heart/bf_emma/bm_george)",
+      "runtime": "@huggingface/transformers 4.3.2 StyleTextToSpeech2Model (onnxruntime-web WASM)",
+      "android_binding": "onnxruntime-react-native (NNAPI / XNNPACK CPU)",
+      "ios_binding": "onnxruntime-react-native (CoreML / CPU)",
+      "expo_hermes_notes": "Zero espeak-ng / GPL; phonemization handled in pure TS on Hermes via CMUdict + G2P"
+    },
+    {
+      "role": "vad",
+      "name": "onnx-community/silero-vad",
+      "version_or_revision": "main (quantized)",
+      "format": "ONNX",
+      "quantization": "q8 (model_quantized.onnx)",
+      "source_url": "https://huggingface.co/onnx-community/silero-vad",
+      "sha256": "982c96dc518784fb9d19bc7f56cc8252473b020e4f2099f32049e4ad0b3b43e7",
+      "download_bytes": 639335,
+      "installed_bytes": 639335,
+      "license_spdx_or_terms": "MIT",
+      "runtime": "onnxruntime-web (WASM)",
+      "android_binding": "onnxruntime-react-native",
+      "ios_binding": "onnxruntime-react-native",
+      "expo_hermes_notes": "Paired with pure-TS RMS/ZCR signal inspection guard"
+    }
+  ],
+  "dependencies_and_voices": [
+    {
+      "name": "cmu-pronouncing-dictionary",
+      "version": "3.0.0",
+      "license": "ISC (wrapper) / Public Domain (CMUdict 0.7b)",
+      "purpose": "Permissive English pronunciation dictionary mapped to Kokoro IPA (replaces GPL espeak-ng)"
+    },
+    {
+      "name": "Kokoro voices (af_heart, bf_emma, bm_george)",
+      "version": "v1.0",
+      "license": "Apache-2.0",
+      "purpose": "510x256 float32 voice style embeddings"
+    },
+    {
+      "name": "@huggingface/transformers & onnxruntime-web",
+      "version": "4.3.2 / 1.31.0-dev",
+      "license": "Apache-2.0 / MIT",
+      "purpose": "On-device ONNX inference runtime"
+    },
+    {
+      "name": "react / react-dom / lucide-react / vite",
+      "version": "19.1.0 / 0.511.0 / 6.3.5",
+      "license": "MIT / ISC",
+      "purpose": "Offline UI demo shell"
+    }
+  ],
+  "known_limitations": [
+    "Desktop Apple M2 measurements do not substitute for mid-range mobile device benchmarks.",
+    "Real multi-accent human field recordings (6 accent groups) are not bundled; synthetic round-trip tests verify pipeline integrity only.",
+    "Out-of-vocabulary non-English proper nouns rely on rule-based English G2P fallback rather than multilingual grapheme models."
+  ]
+}

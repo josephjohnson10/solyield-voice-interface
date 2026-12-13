@@ -1,0 +1,22 @@
+{
+  "models": [
+    {
+      "role": "asr_or_tts",
+      "name": "",
+      "version_or_revision": "",
+      "format": "",
+      "quantization": "",
+      "source_url": "",
+      "sha256": "",
+      "download_bytes": null,
+      "installed_bytes": null,
+      "license_spdx_or_terms": "",
+      "runtime": "",
+      "android_binding": "",
+      "ios_binding": "",
+      "expo_hermes_notes": ""
+    }
+  ],
+  "dependencies_and_voices": [],
+  "known_limitations": []
+}

@@ -1,0 +1,25 @@
+{
+  "name": "solyield-voice-interface",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline AI Voice Interface (ASR + Technical Normalization + TTS + RN/Expo/Hermes adapters) for SolYield Challenge 2",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup:models": "node scripts/download-models.mjs",
+    "build:dict": "node scripts/build-cmudict-ipa.mjs",
+    "dev": "npm --workspace=@solyield/web run dev",
+    "build": "npm --workspace=@solyield/voice-core run build && npm --workspace=@solyield/mobile-adapters run build && npm --workspace=@solyield/web run build",
+    "preview": "npm --workspace=@solyield/web run preview",
+    "test": "vitest run",
+    "benchmark": "node scripts/benchmark-node.mjs",
+    "samples": "node scripts/generate-tts-samples.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "M01",
+    "domain": "solar",
+    "turns": [
+      {
+        "user_example": "What was yesterday’s generation?",
+        "response": "Site PV-1024 generated 125.4 kWh yesterday."
+      },
+      {
+        "user_example": "What was the expected generation?",
+        "response": "Expected generation was 140 kWh. Actual generation was approximately 10.4% below expectations."
+      }
+    ]
+  },
+  {
+    "id": "M02",
+    "domain": "electrical",
+    "turns": [
+      {
+        "user_example": "What alarm is displayed on inverter three?",
+        "response": "Inverter 3 reports alarm 039. The cause is not confirmed."
+      },
+      {
+        "user_example": "Should I restart it?",
+        "response": "Do not restart until a qualified technician clears the fault."
+      }
+    ]
+  },
+  {
+    "id": "M03",
+    "domain": "battery",
+    "turns": [
+      {
+        "user_example": "What is the battery state of charge?",
+        "response": "BESS-07 is at 85% SOC."
+      },
+      {
+        "user_example": "What is the grid meter reading?",
+        "response": "The grid meter reads -2.5 kW. Its sign convention is not confirmed."
+      }
+    ]
+  }
+]

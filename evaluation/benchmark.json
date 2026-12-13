@@ -1,0 +1,50 @@
+{
+  "hardware": {
+    "device": "MacBook (Apple Silicon)",
+    "os": "darwin 25.5.0 (arm64)",
+    "browser_runtime": "Node.js v22.14.0 / onnxruntime-node (browser target: Vite + ONNX Runtime Web WASM)",
+    "cpu_gpu": "Apple M2",
+    "ram_mb": 8192
+  },
+  "conditions": {
+    "external_network_blocked": true,
+    "uncached_inputs": true,
+    "warmup_runs": 1,
+    "measured_runs": 11,
+    "memory_measurement_method": "Node.js process.memoryUsage().rss delta between pre-model baseline and post-ASR+TTS execution"
+  },
+  "asr": {
+    "baseline_wer_percent": null,
+    "custom_wer_percent": null,
+    "per_accent_wer_percent": {},
+    "technical_accuracy_percent": null,
+    "numeric_id_unit_accuracy_percent": null,
+    "cold_start_ms": 317,
+    "median_latency_ms": 467,
+    "p95_latency_ms": 517,
+    "audio_duration_ms": 7025,
+    "real_time_factor": 0.066
+  },
+  "tts": {
+    "cold_start_ms": 700,
+    "median_first_audio_ms": 1960,
+    "p95_first_audio_ms": 4276,
+    "median_total_synthesis_ms": 3788,
+    "p95_total_synthesis_ms": 5288,
+    "technical_checks_passed": 30,
+    "technical_checks_total": 30
+  },
+  "resources": {
+    "total_model_download_bytes": 167284547,
+    "lightweight_pack_download_bytes": 131779668,
+    "total_installed_asset_bytes": 210820921,
+    "runtime_dependency_bytes": 86466398,
+    "peak_incremental_memory_mb": 1409.5
+  },
+  "notes": [
+    "Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT reported as human English/accent WER scores; baseline_wer_percent, custom_wer_percent, and per_accent_wer_percent remain null until real consented human speaker recordings are evaluated.",
+    "Sequential phase RSS deltas (Node onnxruntime-node): TTS phase=392.6 MB; ASR phase=1074.1 MB; process total delta=1409.5 MB.",
+    "Silence guard test passed: isSilence=true (0 hallucinated characters).",
+    "Round-trip sanity benchmark (TTS->ASR on T01..T12) recorded separately in evaluation/baseline_vs_custom.json."
+  ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "N01",
+    "input": "125.4 kWh",
+    "example_spoken_text": "one hundred twenty-five point four kilowatt-hours",
+    "check": "decimal and energy unit"
+  },
+  {
+    "id": "N02",
+    "input": "25 kW",
+    "example_spoken_text": "twenty-five kilowatts",
+    "check": "power unit"
+  },
+  {
+    "id": "N03",
+    "input": "1 kWh",
+    "example_spoken_text": "one kilowatt-hour",
+    "check": "singular unit"
+  },
+  {
+    "id": "N04",
+    "input": "5.2 MWp",
+    "example_spoken_text": "five point two megawatts peak",
+    "check": "rated capacity"
+  },
+  {
+    "id": "N05",
+    "input": "650 V DC",
+    "example_spoken_text": "six hundred fifty volts D C",
+    "check": "unit and abbreviation"
+  },
+  {
+    "id": "N06",
+    "input": "MPPT 2",
+    "example_spoken_text": "M P P T two",
+    "check": "technical abbreviation"
+  },
+  {
+    "id": "N07",
+    "input": "SOC 85%",
+    "example_spoken_text": "state of charge eighty-five percent",
+    "check": "expansion and percentage"
+  },
+  {
+    "id": "N08",
+    "input": "-2.5 kW",
+    "example_spoken_text": "minus two point five kilowatts",
+    "check": "negative sign"
+  },
+  {
+    "id": "N09",
+    "input": "Alarm 039",
+    "example_spoken_text": "alarm zero three nine",
+    "check": "leading zero"
+  },
+  {
+    "id": "N10",
+    "input": "PV-1024",
+    "example_spoken_text": "P V one zero two four",
+    "check": "identifier digits"
+  },
+  {
+    "id": "N11",
+    "input": "BESS-07",
+    "example_spoken_text": "B E S S zero seven",
+    "check": "identifier; do not expand within ID"
+  },
+  {
+    "id": "N12",
+    "input": "INR 12,500",
+    "example_spoken_text": "twelve thousand five hundred rupees",
+    "check": "currency amount"
+  },
+  {
+    "id": "N13",
+    "input": "AUD 120.50",
+    "example_spoken_text": "one hundred twenty Australian dollars and fifty cents",
+    "check": "currency identity"
+  },
+  {
+    "id": "N14",
+    "input": "09:15 AM IST",
+    "example_spoken_text": "nine fifteen A M I S T",
+    "check": "time and zone"
+  },
+  {
+    "id": "N15",
+    "input": "0.98",
+    "example_spoken_text": "zero point nine eight",
+    "check": "decimal"
+  },
+  {
+    "id": "N16",
+    "input": "**Output:** 18 kW",
+    "example_spoken_text": "output: eighteen kilowatts",
+    "check": "strip Markdown only"
+  },
+  {
+    "id": "N17",
+    "input": "Do not restart",
+    "example_spoken_text": "do not restart",
+    "check": "negation"
+  },
+  {
+    "id": "N18",
+    "input": "15%, not 50%",
+    "example_spoken_text": "fifteen percent, not fifty percent",
+    "check": "contrast"
+  }
+]

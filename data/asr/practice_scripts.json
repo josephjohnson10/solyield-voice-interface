@@ -1,0 +1,187 @@
+[
+  {
+    "id": "A01",
+    "domain": "solar",
+    "scenario": "Rooftop technician, inverter display",
+    "read_aloud_text": "I am at site P V one zero two four. Inverter three stopped at ten thirty this morning. The display shows alarm zero three nine.",
+    "reference_transcript": "I am at site P V one zero two four. Inverter three stopped at ten thirty this morning. The display shows alarm zero three nine.",
+    "critical_information": [
+      "PV-1024",
+      "inverter 3",
+      "10:30 AM",
+      "039"
+    ],
+    "meaning_check": "PV-1024; inverter 3; 10:30 AM; alarm 039. Do not assume a cause."
+  },
+  {
+    "id": "A02",
+    "domain": "solar",
+    "scenario": "Technician reporting string measurements",
+    "read_aloud_text": "On M P P T two, string one reads six hundred and fifty volts D C, but string two reads three hundred and twenty volts D C.",
+    "reference_transcript": "On M P P T two, string one reads six hundred and fifty volts D C, but string two reads three hundred and twenty volts D C.",
+    "critical_information": [
+      "MPPT 2",
+      "string 1",
+      "650 V DC",
+      "string 2",
+      "320 V DC"
+    ],
+    "meaning_check": "Keep readings assigned to the right string."
+  },
+  {
+    "id": "A03",
+    "domain": "solar",
+    "scenario": "Operations engineer reporting performance",
+    "read_aloud_text": "Yesterday the plant generated one hundred twenty-five point four kilowatt-hours, against an expected one hundred forty kilowatt-hours.",
+    "reference_transcript": "Yesterday the plant generated one hundred twenty-five point four kilowatt-hours, against an expected one hundred forty kilowatt-hours.",
+    "critical_information": [
+      "125.4 kWh",
+      "140 kWh"
+    ],
+    "meaning_check": "Energy, not power; actual versus expected."
+  },
+  {
+    "id": "A04",
+    "domain": "battery",
+    "scenario": "Battery operator",
+    "read_aloud_text": "The battery state of charge is eighty-five percent. The grid meter reads minus two point five kilowatts. I have not confirmed the meter sign convention.",
+    "reference_transcript": "The battery state of charge is eighty-five percent. The grid meter reads minus two point five kilowatts. I have not confirmed the meter sign convention.",
+    "critical_information": [
+      "SOC 85%",
+      "-2.5 kW"
+    ],
+    "meaning_check": "Do not infer import or export from the sign alone."
+  },
+  {
+    "id": "A05",
+    "domain": "electrical",
+    "scenario": "Technician reporting alarm",
+    "read_aloud_text": "The inverter has an insulation fault. Do not restart it until the qualified technician clears the fault.",
+    "reference_transcript": "The inverter has an insulation fault. Do not restart it until the qualified technician clears the fault.",
+    "critical_information": [
+      "insulation fault"
+    ],
+    "meaning_check": "Preserve prohibition and condition."
+  },
+  {
+    "id": "A06",
+    "domain": "solar",
+    "scenario": "Field observation",
+    "read_aloud_text": "The twenty-five kilowatt inverter is derating at high temperature. The A C output is eighteen point two kilowatts.",
+    "reference_transcript": "The twenty-five kilowatt inverter is derating at high temperature. The A C output is eighteen point two kilowatts.",
+    "critical_information": [
+      "25 kW",
+      "18.2 kW"
+    ],
+    "meaning_check": "Rated capacity versus actual output."
+  },
+  {
+    "id": "A07",
+    "domain": "battery",
+    "scenario": "Battery service report",
+    "read_aloud_text": "Battery B E S S zero seven has a capacity of fifty kilowatt-hours. It is charging at five kilowatts.",
+    "reference_transcript": "Battery B E S S zero seven has a capacity of fifty kilowatt-hours. It is charging at five kilowatts.",
+    "critical_information": [
+      "BESS-07",
+      "50 kWh",
+      "5 kW"
+    ],
+    "meaning_check": "Keep energy capacity distinct from charging power."
+  },
+  {
+    "id": "A08",
+    "domain": "service",
+    "scenario": "Maintenance scheduling",
+    "read_aloud_text": "Please move the inspection at site S Y zero zero six to the twelfth of January at nine fifteen A M, but do not cancel the ticket.",
+    "reference_transcript": "Please move the inspection at site S Y zero zero six to the twelfth of January at nine fifteen A M, but do not cancel the ticket.",
+    "critical_information": [
+      "SY-006",
+      "12 January",
+      "9:15 AM"
+    ],
+    "meaning_check": "Reschedule, not cancel; no year inferred."
+  },
+  {
+    "id": "A09",
+    "domain": "billing",
+    "scenario": "Customer billing query",
+    "read_aloud_text": "The invoice is twelve thousand five hundred rupees before tax. The approved discount is fifteen percent, not fifty percent.",
+    "reference_transcript": "The invoice is twelve thousand five hundred rupees before tax. The approved discount is fifteen percent, not fifty percent.",
+    "critical_information": [
+      "INR 12500",
+      "15%",
+      "50%"
+    ],
+    "meaning_check": "Preserve negation and both numbers."
+  },
+  {
+    "id": "A10",
+    "domain": "solar",
+    "scenario": "Plant owner question",
+    "read_aloud_text": "Why is grid export zero when the solar plant is generating eight point six kilowatts?",
+    "reference_transcript": "Why is grid export zero when the solar plant is generating eight point six kilowatts?",
+    "critical_information": [
+      "0",
+      "8.6 kW"
+    ],
+    "meaning_check": "A question, not a diagnosis."
+  },
+  {
+    "id": "A11",
+    "domain": "general",
+    "scenario": "Travel conversation",
+    "read_aloud_text": "The train is delayed by twenty minutes. Please meet me at platform three, not platform thirteen.",
+    "reference_transcript": "The train is delayed by twenty minutes. Please meet me at platform three, not platform thirteen.",
+    "critical_information": [
+      "20 minutes",
+      "platform 3",
+      "platform 13"
+    ],
+    "meaning_check": "Do not inject solar terminology."
+  },
+  {
+    "id": "A12",
+    "domain": "general",
+    "scenario": "Everyday conversation",
+    "read_aloud_text": "The string on my bag is damaged. I need a new one before tomorrow.",
+    "reference_transcript": "The string on my bag is damaged. I need a new one before tomorrow.",
+    "critical_information": [
+      "tomorrow"
+    ],
+    "meaning_check": "String means cord, not a photovoltaic circuit."
+  },
+  {
+    "id": "A13",
+    "domain": "electrical",
+    "scenario": "Meter reading",
+    "read_aloud_text": "The voltage is two hundred thirty volts and the power factor is zero point nine eight.",
+    "reference_transcript": "The voltage is two hundred thirty volts and the power factor is zero point nine eight.",
+    "critical_information": [
+      "230 V",
+      "0.98"
+    ],
+    "meaning_check": "Power factor is dimensionless."
+  },
+  {
+    "id": "A14",
+    "domain": "solar",
+    "scenario": "Field report",
+    "read_aloud_text": "There may be shading on row four, but I cannot confirm soiling from this reading alone.",
+    "reference_transcript": "There may be shading on row four, but I cannot confirm soiling from this reading alone.",
+    "critical_information": [
+      "row 4"
+    ],
+    "meaning_check": "Preserve uncertainty; shading and soiling are different."
+  },
+  {
+    "id": "A15",
+    "domain": "service",
+    "scenario": "Equipment identification",
+    "read_aloud_text": "The label says S G one one zero C X. I cannot read the last digit of the serial number.",
+    "reference_transcript": "The label says S G one one zero C X. I cannot read the last digit of the serial number.",
+    "critical_information": [
+      "SG110CX"
+    ],
+    "meaning_check": "Do not invent the unreadable serial digit."
+  }
+]
