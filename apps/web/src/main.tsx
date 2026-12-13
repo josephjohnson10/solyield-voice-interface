@@ -3,6 +3,14 @@ import ReactDOM from 'react-dom/client';
 import { App } from './App.js';
 import './styles.css';
 
+if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Optional offline cache registration failure does not block worker execution
+    });
+  });
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />

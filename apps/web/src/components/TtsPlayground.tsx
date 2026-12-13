@@ -250,7 +250,7 @@ export const TtsPlayground: React.FC<TtsPlaygroundProps> = ({ engine }) => {
           <div className="metric-box">
             <div className="metric-label">Generated Audio Duration</div>
             <div className="metric-value">
-              {lastResult ? `${(lastResult.durationMs / 1000).toFixed(2)} s (${lastResult.chunksCount} chunks)` : '—'}
+              {lastResult ? `${(lastResult.durationMs / 1000).toFixed(2)} s (${lastResult.chunksCount} ${lastResult.chunksCount === 1 ? 'chunk' : 'chunks'})` : '—'}
             </div>
           </div>
         </div>

@@ -94,5 +94,13 @@ describe('Context-Gated Domain Adaptation', () => {
       protectedTerms: ['IST'],
     });
     expect(t09.adaptedText).toContain('09:15 AM IST');
+
+    const distilT01 = applyDomainAdaptation(
+      'Site PV, one 0,24, generated 125.4 kilowatt hours yesterday. Battery BESS zero seven and S Y zero zero six.',
+      { domain: 'solar' },
+    );
+    expect(distilT01.adaptedText).toContain('PV-1024');
+    expect(distilT01.adaptedText).toContain('BESS-07');
+    expect(distilT01.adaptedText).toContain('SY-006');
   });
 });

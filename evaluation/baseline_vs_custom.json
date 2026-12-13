@@ -20,8 +20,8 @@
           "rule": "pv_id_hyphen"
         }
       ],
-      "baselineLatencyMs": 1392,
-      "customizedLatencyMs": 2008,
+      "baselineLatencyMs": 1267,
+      "customizedLatencyMs": 1682,
       "audioDurationMs": 10975,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -35,8 +35,8 @@
       "baselineRaw": "Inverter 3 is rated at 25 kilowatts. Its output is currently 18.2 kilowatts",
       "customizedText": "Inverter 3 is rated at 25 kW. Its output is currently 18.2 kW.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 1386,
-      "customizedLatencyMs": 1389,
+      "baselineLatencyMs": 1061,
+      "customizedLatencyMs": 2037,
       "audioDurationMs": 7025,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -66,8 +66,8 @@
           "rule": "volts_dc_ac_normalize"
         }
       ],
-      "baselineLatencyMs": 1405,
-      "customizedLatencyMs": 1459,
+      "baselineLatencyMs": 1115,
+      "customizedLatencyMs": 1586,
       "audioDurationMs": 8250,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -87,8 +87,8 @@
           "rule": "unit_kw_spacing"
         }
       ],
-      "baselineLatencyMs": 1233,
-      "customizedLatencyMs": 1613,
+      "baselineLatencyMs": 1333,
+      "customizedLatencyMs": 1508,
       "audioDurationMs": 9275,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -102,8 +102,8 @@
       "baselineRaw": "Alarm 039, insulation fault. Do not restart until a qualified technician clears the fault.",
       "customizedText": "Alarm 039, insulation fault. Do not restart until a qualified technician clears the fault.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 1114,
-      "customizedLatencyMs": 1799,
+      "baselineLatencyMs": 1202,
+      "customizedLatencyMs": 1450,
       "audioDurationMs": 7525,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -118,13 +118,13 @@
       "customizedText": "BESS-07 has 50 kWh of storage and is charging at 5 kW.",
       "appliedCorrections": [
         {
-          "from": "BESS-0-7",
+          "from": "BESS-0, 7",
           "to": "BESS-07",
-          "rule": "bess_id_spacing"
+          "rule": "spoken_mixed_prefix_id"
         }
       ],
-      "baselineLatencyMs": 1271,
-      "customizedLatencyMs": 1817,
+      "baselineLatencyMs": 6606,
+      "customizedLatencyMs": 4647,
       "audioDurationMs": 6900,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -144,8 +144,8 @@
           "rule": "billing_rupees_to_inr"
         }
       ],
-      "baselineLatencyMs": 1152,
-      "customizedLatencyMs": 1417,
+      "baselineLatencyMs": 4842,
+      "customizedLatencyMs": 4528,
       "audioDurationMs": 6600,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -165,8 +165,8 @@
           "rule": "unit_mwp_spacing"
         }
       ],
-      "baselineLatencyMs": 2309,
-      "customizedLatencyMs": 1597,
+      "baselineLatencyMs": 896,
+      "customizedLatencyMs": 1396,
       "audioDurationMs": 6325,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -191,8 +191,8 @@
           "rule": "service_compact_clock_time"
         }
       ],
-      "baselineLatencyMs": 1350,
-      "customizedLatencyMs": 1448,
+      "baselineLatencyMs": 2022,
+      "customizedLatencyMs": 2314,
       "audioDurationMs": 7875,
       "baselineCriticalScorePercent": 66.67,
       "customizedCriticalScorePercent": 100,
@@ -206,8 +206,8 @@
       "baselineRaw": "Output decreased by 20%, but the cause is not confirmed.",
       "customizedText": "Output decreased by 20%, but the cause is not confirmed.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 1010,
-      "customizedLatencyMs": 1173,
+      "baselineLatencyMs": 964,
+      "customizedLatencyMs": 1971,
       "audioDurationMs": 4675,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -221,8 +221,8 @@
       "baselineRaw": "The train is 20 minutes late. Meet at Platform 3, not 13.",
       "customizedText": "The train is 20 minutes late. Meet at Platform 3, not 13.",
       "appliedCorrections": [],
-      "baselineLatencyMs": 1105,
-      "customizedLatencyMs": 1224,
+      "baselineLatencyMs": 1240,
+      "customizedLatencyMs": 1510,
       "audioDurationMs": 5200,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,
@@ -242,8 +242,8 @@
           "rule": "volts_dc_ac_normalize"
         }
       ],
-      "baselineLatencyMs": 1338,
-      "customizedLatencyMs": 1736,
+      "baselineLatencyMs": 1713,
+      "customizedLatencyMs": 1843,
       "audioDurationMs": 9775,
       "baselineCriticalScorePercent": 100,
       "customizedCriticalScorePercent": 100,

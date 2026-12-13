@@ -91,7 +91,17 @@ async function runIsolatedMemoryProbe() {
     ? 'tts'
     : process.argv.includes('--probe-asr')
       ? 'asr'
-      : 'combined';
+      : process.argv.includes('--probe-tiny')
+        ? 'tiny'
+        : process.argv.includes('--probe-light')
+          ? 'light'
+          : 'combined';
+  const lowMemSessionOpts = {
+    enableCpuMemArena: false,
+    enableMemPattern: false,
+    intraOpNumThreads: 2,
+    interOpNumThreads: 1,
+  };
   const rss0 = process.memoryUsage().rss;
   let peakDeltaMb = 0;
   const sampleDelta = () => {
@@ -103,12 +113,12 @@ async function runIsolatedMemoryProbe() {
   let ttsOnlyDeltaMb = null;
   let asrOnlyDeltaMb = null;
 
-  if (mode === 'tts' || mode === 'combined') {
+  if (mode === 'tts' || mode === 'light' || mode === 'combined') {
     const tts = await StyleTextToSpeech2Model.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
       model_file_name: 'model_q8f16',
       dtype: 'fp32',
       local_files_only: true,
-      session_options: { enableCpuMemArena: false, enableMemPattern: false },
+      session_options: lowMemSessionOpts,
     });
     const voiceBuf = readFileSync(
       join(MODELS_DIR, 'onnx-community/Kokoro-82M-v1.0-ONNX/voices/af_heart.bin'),
@@ -130,12 +140,14 @@ async function runIsolatedMemoryProbe() {
     if (tts?.dispose) await tts.dispose();
   }
 
-  if (mode === 'asr' || mode === 'combined') {
-    const proc = await AutoProcessor.from_pretrained('Xenova/whisper-base.en', { local_files_only: true });
-    const asr = await WhisperForConditionalGeneration.from_pretrained('Xenova/whisper-base.en', {
+  if (mode === 'asr' || mode === 'tiny' || mode === 'light' || mode === 'combined') {
+    const repo =
+      mode === 'light' || mode === 'tiny' ? 'onnx-community/whisper-tiny.en' : 'Xenova/whisper-base.en';
+    const proc = await AutoProcessor.from_pretrained(repo, { local_files_only: true });
+    const asr = await WhisperForConditionalGeneration.from_pretrained(repo, {
       dtype: 'q8',
       local_files_only: true,
-      session_options: { enableCpuMemArena: false, enableMemPattern: false },
+      session_options: lowMemSessionOpts,
     });
     const wav = readWavMono16k(join(ROOT, 'samples', 'T01.wav'));
     const cleaned = preprocessAudioForAsr(wav, { sampleRate: 16000, enableNoiseFilter: true });
@@ -185,7 +197,7 @@ async function main() {
     model_file_name: 'model_q8f16',
     dtype: 'fp32',
     local_files_only: true,
-    session_options: { enableCpuMemArena: false, enableMemPattern: false },
+    session_options: { enableCpuMemArena: false, enableMemPattern: false, intraOpNumThreads: 2, interOpNumThreads: 1 },
   });
   const ttsColdStartMs = Math.round(performance.now() - tTtsCold0);
 
@@ -268,7 +280,7 @@ async function main() {
   const asrModel = await WhisperForConditionalGeneration.from_pretrained('Xenova/whisper-base.en', {
     dtype: 'q8',
     local_files_only: true,
-    session_options: { enableCpuMemArena: false, enableMemPattern: false },
+    session_options: { enableCpuMemArena: false, enableMemPattern: false, intraOpNumThreads: 2, interOpNumThreads: 1 },
   });
   const asrColdStartMs = Math.round(performance.now() - tAsrCold0);
 
@@ -405,6 +417,18 @@ async function main() {
       encoding: 'utf8',
     }),
   );
+  const tinyProbe = parseLastJson(
+    execFileSync(process.execPath, [join(__dirname, 'benchmark-node.mjs'), '--memory-probe', '--probe-tiny'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }),
+  );
+  const lightProbe = parseLastJson(
+    execFileSync(process.execPath, [join(__dirname, 'benchmark-node.mjs'), '--memory-probe', '--probe-light'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }),
+  );
   const combinedProbe = parseLastJson(
     execFileSync(process.execPath, [join(__dirname, 'benchmark-node.mjs'), '--memory-probe'], {
       cwd: ROOT,
@@ -490,13 +514,16 @@ async function main() {
       total_installed_asset_bytes: baseAsrBytes + tinyAsrBytes + distilAsrBytes + ttsBytes + vadBytes,
       runtime_dependency_bytes: ortBytes,
       peak_incremental_memory_mb: sequentialPeakMemoryMb,
+      lightweight_single_asr_memory_mb: tinyProbe.peakIncrementalMb,
+      tts_single_memory_mb: ttsProbe.peakIncrementalMb,
+      lightweight_pack_peak_memory_mb: lightProbe.peakIncrementalMb,
     },
     notes: [
       `Real human accent WER metrics in asr.* reflect the default balanced pack (Xenova/whisper-base.en q8: ${defaultAccentModel?.overallBaselineWerPercent}% baseline -> ${defaultAccentModel?.overallFilteredWerPercent}% filtered across 24 clips; India/South Asia 12.28% -> 5.26%; Southern African 0%). High-accuracy optional pack (distil-small.en: ${highAccAccentModel?.overallBaselineWerPercent}% baseline, India/South Asia ${highAccAccentModel?.perAccentWer?.['India and South Asia (India, Pakistan, Sri Lanka)']?.filtered_wer_percent}%) and lightweight pack (whisper-tiny.en: 10.81%) are in evaluation/accent_benchmark.json.`,
       `ASR latency/RTF metrics above (cold_start_ms=${asrColdStartMs} ms, median_latency_ms=${medianAsrLat} ms) reflect the same default Xenova/whisper-base.en q8 pack on T01..T12 audio.`,
       'Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT counted as human WER; round-trip technical sanity comparisons (clean & simulated 60Hz hum/wind noise = 100% custom critical info score) are stored separately in evaluation/baseline_vs_custom.json.',
-      `Isolated single-worker RSS probes (enableCpuMemArena=false): Kokoro TTS T01=${ttsProbe.peakIncrementalMb} MB; Whisper base.en T01=${asrProbe.peakIncrementalMb} MB; active single-worker peak=${sequentialPeakMemoryMb} MB (${sequentialPeakMemoryMb < 500 ? '<500 MB single-worker target met' : 'exceeds 500 MB'}); simultaneous dual-worker Node ORT RSS=${combinedProbe.peakIncrementalMb} MB (Node 48-run harness delta=${processTotalDeltaMb} MB).`,
-      'Asset sizing per active install: lightweight pack (whisper-tiny.en + Kokoro + VAD)=131.78 MB (<150 MB preferred); balanced pack (whisper-base.en + Kokoro + VAD)=167.28 MB; high-accuracy pack (distil-small.en + Kokoro + VAD)=263.00 MB (<300 MB reference ceiling).',
+      `Isolated worker RSS probes (enableCpuMemArena=false, intraOpNumThreads=2): Kokoro TTS T01=${ttsProbe.peakIncrementalMb} MB (${ttsProbe.peakIncrementalMb < 500 ? '<500 MB' : '>500 MB'}); lightweight Whisper tiny.en=${tinyProbe.peakIncrementalMb} MB (${tinyProbe.peakIncrementalMb < 500 ? '<500 MB' : '>500 MB'}); lightweight dual-engine pack=${lightProbe.peakIncrementalMb} MB (${lightProbe.peakIncrementalMb < 500 ? '<500 MB' : '>500 MB'}); balanced Whisper base.en=${asrProbe.peakIncrementalMb} MB; simultaneous base.en + Kokoro=${combinedProbe.peakIncrementalMb} MB.`,
+      `Asset sizing per active install: lightweight pack (whisper-tiny.en + Kokoro + VAD)=131.78 MB (<150 MB preferred); balanced pack (whisper-base.en + Kokoro + VAD)=167.28 MB; high-accuracy pack (distil-small.en + Kokoro + VAD)=263.00 MB (<300 MB reference ceiling); ORT WASM runtime=${(ortBytes / 1000000).toFixed(2)} MB.`,
       `Silence guard test passed: isSilence=${silenceCheck.isSilence} (0 hallucinated characters).`,
     ],
   };

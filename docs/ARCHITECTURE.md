@@ -23,6 +23,7 @@ packages/mobile-adapters/     React Native / Expo Dev Build / Hermes adapter lay
   └── expo-plugin/            Expo Prebuild config plugin (permissions + Hermes)
 
 apps/web/                     React + Vite + TypeScript Offline Demo
+  ├── public/sw.js            COOP/COEP-preserving offline Service Worker cache
   ├── workers/asr.worker.ts   Offline Whisper (base.en / tiny.en / distil-small.en) + Silero VAD worker
   ├── workers/tts.worker.ts   Serialized, generation-cancelled Offline Kokoro-82M (q8f16) streaming worker
   ├── engine/WebVoiceEngine   Implements VoiceEngine + Web Audio mic/playback

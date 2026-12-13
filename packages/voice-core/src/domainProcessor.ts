@@ -73,12 +73,43 @@ interface CorrectionRule {
 
 const compactDigits = (s: string) => s.replace(/[\s,-]+/g, '');
 
+const SPOKEN_DIGIT_MAP: Record<string, string> = {
+  zero: '0',
+  oh: '0',
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+};
+
+function normalizeIdWithSpokenDigits(prefixRaw: string, tailRaw: string): string {
+  const normPrefix = prefixRaw.toUpperCase().replace(/[^A-Z]/g, '');
+  const parts = tailRaw
+    .toLowerCase()
+    .split(/[,\s-]+/)
+    .filter(Boolean)
+    .map((tok) => SPOKEN_DIGIT_MAP[tok] ?? tok);
+  return `${normPrefix}-${parts.join('')}`;
+}
+
 /**
  * Strictly conservative, context-gated ASR post-processing rules.
  * Never alters general prose (e.g. "string on my bag", "train delayed"), never forces expected
  * numbers, and never guesses unreadable serial digits or unconfirmed fault causes.
  */
 const CONSERVATIVE_ASR_RULES: CorrectionRule[] = [
+  {
+    ruleName: 'spoken_mixed_prefix_id',
+    pattern:
+      /\b(P\.?\s*V\.?|S\.?\s*Y\.?|BESS)[,\s-]+((?:zero|oh|one|two|three|four|five|six|seven|eight|nine|\d{1,3})(?:[,\s-]+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|\d{1,3})){1,4})\b/gi,
+    replacement: (_m, prefix, tail) => normalizeIdWithSpokenDigits(prefix, tail),
+    allowedDomains: ['solar', 'electrical', 'battery', 'service'],
+  },
   {
     ruleName: 'phonetic_mppt',
     pattern: /\b(?:m\s*p\s*p\s*t|m\s*p\s*b\s*t|m\s*p\s*p\s*d|empty\s*pt|m\.p\.p\.t\.?)\b/gi,

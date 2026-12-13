@@ -21,6 +21,7 @@ interface BatchBenchmarkPanelProps {
 
 interface BatchRow {
   id: string;
+  scriptId: string;
   source: string;
   domain: DomainName;
   referenceText: string;
@@ -31,6 +32,7 @@ interface BatchRow {
   baselineCriticalPercent: number;
   customCriticalPercent: number;
   latencyMs: number;
+  audioDurationMs: number;
   rtf: number;
   correctionsCount: number;
 }
@@ -51,6 +53,7 @@ function addDeterministicNoise(samples: Float32Array, sampleRate = 16000): Float
 export const BatchBenchmarkPanel: React.FC<BatchBenchmarkPanelProps> = ({ engine, asrPackId }) => {
   const [simulateNoise, setSimulateNoise] = useState(false);
   const [enableNoiseFilter, setEnableNoiseFilter] = useState(true);
+  const [uploadRefScriptId, setUploadRefScriptId] = useState<string>('auto');
   const [isRunning, setIsRunning] = useState(false);
   const [progressText, setProgressText] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +81,7 @@ export const BatchBenchmarkPanel: React.FC<BatchBenchmarkPanelProps> = ({ engine
   const runBatchItems = async (
     items: Array<{
       id: string;
+      scriptId: string;
       source: string;
       domain: DomainName;
       referenceText: string;
@@ -126,6 +130,7 @@ export const BatchBenchmarkPanel: React.FC<BatchBenchmarkPanelProps> = ({ engine
 
         collected.push({
           id: item.id,
+          scriptId: item.scriptId,
           source: item.source,
           domain: item.domain,
           referenceText: item.referenceText,
@@ -136,6 +141,7 @@ export const BatchBenchmarkPanel: React.FC<BatchBenchmarkPanelProps> = ({ engine
           baselineCriticalPercent: baseCrit,
           customCriticalPercent: custCrit,
           latencyMs: custRes.latencyMs,
+          audioDurationMs: custRes.audioDurationMs,
           rtf: custRes.realTimeFactor,
           correctionsCount: custRes.appliedCorrections.length,
         });
@@ -164,6 +170,7 @@ export const BatchBenchmarkPanel: React.FC<BatchBenchmarkPanelProps> = ({ engine
         const { samples, sampleRate } = await decodeLocalWavBytes(`/samples/${item.id}.wav`);
         prepared.push({
           id: item.id,
+          scriptId: item.id,
           source: `${simulateNoise ? 'noisy ' : 'clean '}/samples/${item.id}.wav`,
           domain: item.domain as DomainName,
           referenceText: item.text,
@@ -190,14 +197,19 @@ export const BatchBenchmarkPanel: React.FC<BatchBenchmarkPanelProps> = ({ engine
         const { samples, sampleRate } = await decodeAudioFileToMono16k(f);
         const tMatch = f.name.match(/\b(T\d{2})\b/i);
         const aMatch = f.name.match(/\b(A\d{2})\b/i);
-        const matchedT = tMatch
-          ? practiceTexts.find((t) => t.id.toUpperCase() === tMatch[1].toUpperCase())
-          : undefined;
-        const matchedA = aMatch
-          ? practiceScripts.find((a) => a.id.toUpperCase() === aMatch[1].toUpperCase())
-          : undefined;
+        const explicitId = uploadRefScriptId !== 'auto' && uploadRefScriptId !== 'none' ? uploadRefScriptId : null;
+        const targetId = explicitId ?? aMatch?.[1]?.toUpperCase() ?? tMatch?.[1]?.toUpperCase() ?? null;
+        const matchedT =
+          uploadRefScriptId === 'none' || !targetId
+            ? undefined
+            : practiceTexts.find((t) => t.id.toUpperCase() === targetId);
+        const matchedA =
+          uploadRefScriptId === 'none' || !targetId
+            ? undefined
+            : practiceScripts.find((a) => a.id.toUpperCase() === targetId);
         prepared.push({
           id: matchedA?.id ?? matchedT?.id ?? f.name,
+          scriptId: matchedA?.id ?? matchedT?.id ?? 'unscripted',
           source: f.name,
           domain: ((matchedA?.domain ?? matchedT?.domain ?? 'solar') as DomainName),
           referenceText: matchedA?.reference_transcript ?? matchedT?.text ?? '',
@@ -245,6 +257,24 @@ export const BatchBenchmarkPanel: React.FC<BatchBenchmarkPanelProps> = ({ engine
     URL.revokeObjectURL(url);
   };
 
+  const handleExportManifestCsv = () => {
+    const header =
+      'speaker_id,self_described_accent,script_id,audio_path,noise_condition,duration_sec,consent_verified,notes';
+    const csvRows = rows.map((r) => {
+      const durSec = (r.audioDurationMs / 1000).toFixed(2);
+      const noiseLabel = simulateNoise ? 'synthetic_60hz_hum_wind' : 'clean';
+      const safeNotes = `"pack=${asrPackId}; baseCrit=${r.baselineCriticalPercent}%; customCrit=${r.customCriticalPercent}%"`;
+      return `batch_speaker,unspecified,${r.scriptId},${r.source},${noiseLabel},${durSec},true,${safeNotes}`;
+    });
+    const blob = new Blob([[header, ...csvRows].join('\n') + '\n'], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `solyield-batch-manifest-${asrPackId}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const bAsr = (benchmarkData as any).asr ?? {};
   const bTts = (benchmarkData as any).tts ?? {};
   const bRes = (benchmarkData as any).resources ?? {};
@@ -260,10 +290,16 @@ export const BatchBenchmarkPanel: React.FC<BatchBenchmarkPanelProps> = ({ engine
             </p>
           </div>
           {rows.length > 0 && (
-            <button className="btn" onClick={handleExportBatchJson}>
-              <Download size={15} />
-              Export Browser Batch JSON
-            </button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn" onClick={handleExportManifestCsv}>
+                <Download size={15} />
+                Export Manifest CSV
+              </button>
+              <button className="btn" onClick={handleExportBatchJson}>
+                <Download size={15} />
+                Export Batch JSON
+              </button>
+            </div>
           )}
         </div>
 
@@ -292,6 +328,27 @@ export const BatchBenchmarkPanel: React.FC<BatchBenchmarkPanelProps> = ({ engine
             <Upload size={15} />
             Batch Upload Multiple WAVs
           </button>
+          <select
+            className="select"
+            aria-label="Reference script for uploaded WAVs"
+            style={{ width: 175, fontSize: 12, padding: '6px 8px' }}
+            value={uploadRefScriptId}
+            disabled={isRunning}
+            onChange={(e) => setUploadRefScriptId(e.target.value)}
+          >
+            <option value="auto">Upload Ref: Auto (Filename)</option>
+            <option value="none">Upload Ref: Unscripted</option>
+            {practiceScripts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.id} ({a.domain})
+              </option>
+            ))}
+            {practiceTexts.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.id} ({t.domain})
+              </option>
+            ))}
+          </select>
           <input
             ref={multiFileRef}
             type="file"

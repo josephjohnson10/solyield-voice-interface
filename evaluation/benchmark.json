@@ -26,18 +26,18 @@
     },
     "technical_accuracy_percent": null,
     "numeric_id_unit_accuracy_percent": null,
-    "cold_start_ms": 485,
-    "median_latency_ms": 1459,
-    "p95_latency_ms": 1817,
+    "cold_start_ms": 502,
+    "median_latency_ms": 1843,
+    "p95_latency_ms": 4647,
     "audio_duration_ms": 7025,
-    "real_time_factor": 0.208
+    "real_time_factor": 0.262
   },
   "tts": {
-    "cold_start_ms": 1120,
-    "median_first_audio_ms": 3389,
-    "p95_first_audio_ms": 7402,
-    "median_total_synthesis_ms": 6617,
-    "p95_total_synthesis_ms": 10601,
+    "cold_start_ms": 1289,
+    "median_first_audio_ms": 4457,
+    "p95_first_audio_ms": 11991,
+    "median_total_synthesis_ms": 7867,
+    "p95_total_synthesis_ms": 14130,
     "technical_checks_passed": 30,
     "technical_checks_total": 30
   },
@@ -47,14 +47,17 @@
     "high_accuracy_pack_download_bytes": 263003811,
     "total_installed_asset_bytes": 385581438,
     "runtime_dependency_bytes": 86466398,
-    "peak_incremental_memory_mb": 812.5
+    "peak_incremental_memory_mb": 393,
+    "lightweight_single_asr_memory_mb": 389.9,
+    "tts_single_memory_mb": 342.5,
+    "lightweight_pack_peak_memory_mb": 427.8
   },
   "notes": [
     "Real human accent WER metrics in asr.* reflect the default balanced pack (Xenova/whisper-base.en q8: 9.73% baseline -> 8.65% filtered across 24 clips; India/South Asia 12.28% -> 5.26%; Southern African 0%). High-accuracy optional pack (distil-small.en: 8.11% baseline, India/South Asia 3.51%) and lightweight pack (whisper-tiny.en: 10.81%) are in evaluation/accent_benchmark.json.",
-    "ASR latency/RTF metrics above (cold_start_ms=485 ms, median_latency_ms=1459 ms) reflect the same default Xenova/whisper-base.en q8 pack on T01..T12 audio.",
+    "ASR latency/RTF metrics above (cold_start_ms=502 ms, median_latency_ms=1843 ms) reflect the same default Xenova/whisper-base.en q8 pack on T01..T12 audio.",
     "Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT counted as human WER; round-trip technical sanity comparisons (clean & simulated 60Hz hum/wind noise = 100% custom critical info score) are stored separately in evaluation/baseline_vs_custom.json.",
-    "Isolated single-worker RSS probes (enableCpuMemArena=false): Kokoro TTS T01=377.2 MB; Whisper base.en T01=812.5 MB; active single-worker peak=812.5 MB (exceeds 500 MB); simultaneous dual-worker Node ORT RSS=578.4 MB (Node 48-run harness delta=-93.6 MB).",
-    "Asset sizing per active install: lightweight pack (whisper-tiny.en + Kokoro + VAD)=131.78 MB (<150 MB preferred); balanced pack (whisper-base.en + Kokoro + VAD)=167.28 MB; high-accuracy pack (distil-small.en + Kokoro + VAD)=263.00 MB (<300 MB reference ceiling).",
+    "Isolated worker RSS probes (enableCpuMemArena=false, intraOpNumThreads=2): Kokoro TTS T01=342.5 MB (<500 MB); lightweight Whisper tiny.en=389.9 MB (<500 MB); lightweight dual-engine pack=427.8 MB (<500 MB); balanced Whisper base.en=393 MB; simultaneous base.en + Kokoro=757.4 MB.",
+    "Asset sizing per active install: lightweight pack (whisper-tiny.en + Kokoro + VAD)=131.78 MB (<150 MB preferred); balanced pack (whisper-base.en + Kokoro + VAD)=167.28 MB; high-accuracy pack (distil-small.en + Kokoro + VAD)=263.00 MB (<300 MB reference ceiling); ORT WASM runtime=86.47 MB.",
     "Silence guard test passed: isSilence=true (0 hallucinated characters)."
   ]
 }
