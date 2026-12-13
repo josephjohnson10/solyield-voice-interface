@@ -31,13 +31,17 @@ describe('Context-Gated Domain Adaptation', () => {
     });
     expect(mppt2.adaptedText).toBe('On MPPT 2 string 1 reads 650 V DC.');
 
-    const ids = applyDomainAdaptation('Site P.V. 1024 and SY006 alarm 0 3 9 at 85% s o c.', {
-      domain: 'solar',
-    });
+    const ids = applyDomainAdaptation(
+      'Site PV1024 and P V 1 0 2 4 and SY006 alarm 0 3 9 at 85% s o c. Label S G 1 1 0 C X, current 500 milliamps.',
+      { domain: 'solar' },
+    );
     expect(ids.adaptedText).toContain('PV-1024');
+    expect(ids.adaptedText).not.toContain('PV1024');
     expect(ids.adaptedText).toContain('SY-006');
     expect(ids.adaptedText).toContain('alarm 039');
     expect(ids.adaptedText).toContain('SOC');
+    expect(ids.adaptedText).toContain('SG110CX');
+    expect(ids.adaptedText).toContain('500 mA');
   });
 
   it('never overcorrects general prose (A11 / A12 safety)', () => {

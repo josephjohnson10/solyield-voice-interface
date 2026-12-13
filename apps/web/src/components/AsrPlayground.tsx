@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Mic, Square, Upload, VolumeX, Play, Check, AlertCircle } from 'lucide-react';
+import { Mic, Square, Upload, VolumeX, Play, Check, AlertCircle, Download } from 'lucide-react';
 import {
   computeWer,
   evaluateCriticalTokens,
@@ -9,7 +9,7 @@ import {
   type TranscriptResult,
 } from '@solyield/voice-core';
 import type { WebVoiceEngine } from '../engine/WebVoiceEngine.js';
-import { decodeAudioFileToMono16k, MicrophoneRecorder } from '../engine/audioUtils.js';
+import { decodeAudioFileToMono16k, encodeWavBlob, MicrophoneRecorder } from '../engine/audioUtils.js';
 import practiceScripts from '../../../../data/asr/practice_scripts.json';
 
 interface AsrPlaygroundProps {
@@ -38,6 +38,10 @@ export const AsrPlayground: React.FC<AsrPlaygroundProps> = ({
   const [customResult, setCustomResult] = useState<TranscriptResult | null>(null);
   const [manualCorrected, setManualCorrected] = useState('');
   const [selectedScriptId, setSelectedScriptId] = useState<string>('');
+  const [speakerPseudonym, setSpeakerPseudonym] = useState('speaker_01');
+  const [selfDescribedAccent, setSelfDescribedAccent] = useState('');
+  const [noiseCondition, setNoiseCondition] = useState('quiet');
+  const [consentToUse, setConsentToUse] = useState(true);
 
   const recorderRef = useRef<MicrophoneRecorder | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -154,8 +158,49 @@ export const AsrPlayground: React.FC<AsrPlaygroundProps> = ({
       noisy[i] = Math.max(-1, Math.min(1, audioBuffer[i] + hum + wind + hiss));
     }
     setAudioBuffer(noisy);
+    setNoiseCondition('simulated_60hz_hum_wind');
     setAudioSourceLabel(`${audioSourceLabel} + Simulated 60Hz Inverter Hum & Wind Noise`);
     await runBothOnAudio(noisy, 16000);
+  };
+
+  const handleExportRecordingAndManifest = () => {
+    if (!audioBuffer || audioBuffer.length === 0) return;
+    const clipId = `${selectedScriptId || 'clip'}_${Date.now()}`;
+    const wavBlob = encodeWavBlob(audioBuffer, 16000);
+    const wavUrl = URL.createObjectURL(wavBlob);
+    const aWav = document.createElement('a');
+    aWav.href = wavUrl;
+    aWav.download = `${clipId}.wav`;
+    aWav.click();
+    URL.revokeObjectURL(wavUrl);
+
+    const csvEscape = (v: string | number | boolean) => `"${String(v).replace(/"/g, '""')}"`;
+    const durationSec = (audioBuffer.length / 16000).toFixed(2);
+    const refTranscript = manualCorrected.trim() || selectedScript?.reference_transcript || customResult?.rawText || '';
+    const header =
+      'clip_id,file_path,script_id,speaker_pseudonym,self_described_accent_optional,consent_to_use,sample_rate_hz,duration_seconds,noise_condition,actual_reference_transcript';
+    const row = [
+      clipId,
+      `recordings/${clipId}.wav`,
+      selectedScriptId || 'unseen',
+      speakerPseudonym || 'anonymous',
+      selfDescribedAccent,
+      consentToUse ? 'yes' : 'no',
+      16000,
+      durationSec,
+      noiseCondition,
+      refTranscript,
+    ]
+      .map(csvEscape)
+      .join(',');
+
+    const csvBlob = new Blob([`${header}\n${row}\n`], { type: 'text/csv;charset=utf-8' });
+    const csvUrl = URL.createObjectURL(csvBlob);
+    const aCsv = document.createElement('a');
+    aCsv.href = csvUrl;
+    aCsv.download = `${clipId}_manifest.csv`;
+    aCsv.click();
+    URL.revokeObjectURL(csvUrl);
   };
 
   const selectedScript = practiceScripts.find((s) => s.id === selectedScriptId);
@@ -310,7 +355,55 @@ export const AsrPlayground: React.FC<AsrPlaygroundProps> = ({
             />
             80 Hz Noise Filter
           </label>
+
+          <button
+            className="btn"
+            onClick={handleExportRecordingAndManifest}
+            disabled={!audioBuffer || audioBuffer.length === 0}
+          >
+            <Download size={15} />
+            Export WAV &amp; Manifest CSV
+          </button>
         </div>
+
+        <details style={{ marginTop: 10 }}>
+          <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>
+            Speaker Consent &amp; Manifest Metadata (for recording_manifest_template.csv)
+          </summary>
+          <div className="grid-3" style={{ marginTop: 8 }}>
+            <input
+              className="input"
+              placeholder="Speaker pseudonym (e.g. speaker_01)"
+              value={speakerPseudonym}
+              onChange={(e) => setSpeakerPseudonym(e.target.value)}
+            />
+            <input
+              className="input"
+              placeholder="Self-described accent (optional)"
+              value={selfDescribedAccent}
+              onChange={(e) => setSelfDescribedAccent(e.target.value)}
+            />
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <select
+                className="select"
+                value={noiseCondition}
+                onChange={(e) => setNoiseCondition(e.target.value)}
+              >
+                <option value="quiet">quiet</option>
+                <option value="safe_background_noise">safe_background_noise</option>
+                <option value="simulated_60hz_hum_wind">simulated_60hz_hum_wind</option>
+              </select>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, whiteSpace: 'nowrap' }}>
+                <input
+                  type="checkbox"
+                  checked={consentToUse}
+                  onChange={(e) => setConsentToUse(e.target.checked)}
+                />
+                Consent
+              </label>
+            </div>
+          </div>
+        </details>
 
         {isRecording && (
           <div style={{ marginTop: 12 }}>

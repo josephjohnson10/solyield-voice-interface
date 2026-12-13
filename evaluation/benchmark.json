@@ -26,18 +26,18 @@
     },
     "technical_accuracy_percent": null,
     "numeric_id_unit_accuracy_percent": null,
-    "cold_start_ms": 311,
-    "median_latency_ms": 468,
-    "p95_latency_ms": 518,
+    "cold_start_ms": 344,
+    "median_latency_ms": 539,
+    "p95_latency_ms": 669,
     "audio_duration_ms": 7025,
-    "real_time_factor": 0.067
+    "real_time_factor": 0.077
   },
   "tts": {
-    "cold_start_ms": 709,
-    "median_first_audio_ms": 1940,
-    "p95_first_audio_ms": 4302,
-    "median_total_synthesis_ms": 3817,
-    "p95_total_synthesis_ms": 5319,
+    "cold_start_ms": 739,
+    "median_first_audio_ms": 1909,
+    "p95_first_audio_ms": 4346,
+    "median_total_synthesis_ms": 3842,
+    "p95_total_synthesis_ms": 5355,
     "technical_checks_passed": 30,
     "technical_checks_total": 30
   },
@@ -47,13 +47,13 @@
     "high_accuracy_pack_download_bytes": 263003811,
     "total_installed_asset_bytes": 385581438,
     "runtime_dependency_bytes": 86466398,
-    "peak_incremental_memory_mb": 1503.4
+    "peak_incremental_memory_mb": 1232.1
   },
   "notes": [
     "Real human accent WER metrics in asr.baseline_wer_percent, asr.custom_wer_percent, and asr.per_accent_wer_percent are measured on distil-small.en across 24 clips from LibriSpeech (CC-BY-4.0), DTU54DL/common-accent (MIT), and PolyAI/minds14 (CC-BY-4.0) — see evaluation/accent_benchmark.json (distil-small.en coldStart=945ms, medianLatency=2232ms).",
     "ASR latency/RTF metrics above (cold_start_ms=311ms, median_latency_ms=468ms) reflect the default whisper-base.en q8 pack on T01..T12 audio.",
-    "Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT counted as human WER; round-trip technical sanity comparisons are stored separately in evaluation/baseline_vs_custom.json.",
-    "Sequential phase RSS deltas (Node onnxruntime-node): TTS phase=302.5 MB; ASR phase=1229.7 MB; process total delta=1503.4 MB.",
+    "Per Challenge Brief Section 14, synthetic TTS round-trip clips are NOT counted as human WER; round-trip technical sanity comparisons (clean + simulated 60Hz hum/wind noise) are stored separately in evaluation/baseline_vs_custom.json.",
+    "Sequential phase RSS deltas with ONNX CPU memory arena disabled (enableCpuMemArena=false): TTS phase=115.7 MB; ASR phase=1232.1 MB; peak single-phase incremental=1232.1 MB; combined process RSS delta=1265 MB.",
     "Silence guard test passed: isSilence=true (0 hallucinated characters)."
   ]
 }

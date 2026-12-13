@@ -65,11 +65,13 @@ export function buildDomainPrompt(context?: DomainContext): string {
 
 interface CorrectionRule {
   pattern: RegExp;
-  replacement: string;
+  replacement: string | ((match: string, ...groups: string[]) => string);
   allowedDomains: DomainName[];
   requiresContextToken?: RegExp;
   ruleName: string;
 }
+
+const compactDigits = (s: string) => s.replace(/[\s,]+/g, '');
 
 /**
  * Strictly conservative, context-gated ASR post-processing rules.
@@ -103,33 +105,58 @@ const CONSERVATIVE_ASR_RULES: CorrectionRule[] = [
   },
   {
     ruleName: 'bess_id_spacing',
-    pattern: /\bBESS[\s-]*(0)[\s,-]+(\d+)\b/gi,
-    replacement: 'BESS-$1$2',
+    pattern: /\bBESS[\s-]*(\d(?:\s*[,\s]\s*\d){1,4})\b/gi,
+    replacement: (_m, digits) => `BESS-${compactDigits(digits)}`,
     allowedDomains: ['battery', 'solar', 'electrical', 'service'],
   },
   {
     ruleName: 'pv_id_hyphen',
-    pattern: /\bP\.?\s*V\.?[\s-]+(\d{2,6})\b/gi,
-    replacement: 'PV-$1',
+    pattern: /\bP\.?\s*V\.?[\s-]*(\d(?:\s*\d){1,5})\b/gi,
+    replacement: (_m, digits) => `PV-${compactDigits(digits)}`,
     allowedDomains: ['solar', 'electrical', 'service'],
   },
   {
     ruleName: 'sy_id_hyphen',
-    pattern: /\bS\.?\s*Y\.?[\s-]*(\d{2,6})\b/gi,
-    replacement: 'SY-$1',
+    pattern: /\bS\.?\s*Y\.?[\s-]*(\d(?:\s*\d){1,5})\b/gi,
+    replacement: (_m, digits) => `SY-${compactDigits(digits)}`,
     allowedDomains: ['service', 'solar'],
   },
   {
+    ruleName: 'sg_cx_model_id',
+    pattern: /\bS\.?\s*G\.?\s*(\d(?:\s*\d){1,3})\s*C\.?\s*X\b/gi,
+    replacement: (_m, digits) => `SG${compactDigits(digits)}CX`,
+    allowedDomains: ['solar', 'electrical', 'service'],
+  },
+  {
     ruleName: 'alarm_spaced_digits',
-    pattern: /\b(alarm|code|ticket)\s+(0)\s+(\d)\s+(\d)\b/gi,
-    replacement: '$1 $2$3$4',
+    pattern: /\b(alarm|code|ticket)\s+(0(?:\s+\d){1,4})\b/gi,
+    replacement: (_m, label, digits) => `${label} ${compactDigits(digits)}`,
     allowedDomains: ['solar', 'electrical', 'service', 'battery'],
   },
   {
     ruleName: 'volts_dc_ac_normalize',
     pattern: /\b(\d+(?:\.\d+)?)\s*volts?\s*(D\s*C|A\s*C)\b/gi,
-    replacement: '$1 V $2',
+    replacement: (_m, num, kind) => `${num} V ${kind.replace(/\s+/g, '').toUpperCase()}`,
     allowedDomains: ['solar', 'electrical', 'battery'],
+  },
+  {
+    ruleName: 'unit_milliamp_spacing',
+    pattern: /\bmilli[\s-]*amp(?:ere)?s?\b/gi,
+    replacement: 'mA',
+    allowedDomains: ['electrical', 'solar', 'battery'],
+    requiresContextToken: /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|point)\b/i,
+  },
+  {
+    ruleName: 'unit_kvar_spacing',
+    pattern: /\bkilovolt[\s-]+amperes?\s+reactive\b/gi,
+    replacement: 'kVAR',
+    allowedDomains: ['electrical', 'solar'],
+  },
+  {
+    ruleName: 'unit_kva_spacing',
+    pattern: /\bkilovolt[\s-]+amperes?\b/gi,
+    replacement: 'kVA',
+    allowedDomains: ['electrical', 'solar'],
   },
   {
     ruleName: 'unit_number_space',
@@ -264,10 +291,13 @@ export function applyDomainAdaptation(
     if (rule.requiresContextToken && !rule.requiresContextToken.test(out)) continue;
 
     out = out.replace(rule.pattern, (match, ...args) => {
-      const resolved = rule.replacement.replace(/\$(\d+)/g, (_m, idx) => {
-        const val = args[Number(idx) - 1];
-        return typeof val === 'string' ? val : '';
-      });
+      const resolved =
+        typeof rule.replacement === 'function'
+          ? rule.replacement(match, ...args.filter((a): a is string => typeof a === 'string'))
+          : rule.replacement.replace(/\$(\d+)/g, (_m, idx) => {
+              const val = args[Number(idx) - 1];
+              return typeof val === 'string' ? val : '';
+            });
       if (match !== resolved) {
         appliedCorrections.push({
           from: match,

@@ -45,9 +45,9 @@ npm run dev           # http://localhost:5173
 npm run preview       # http://localhost:4173
 ```
 Once loaded, disconnect Wi-Fi / internet and test all three modes:
-1. **ASR Playground:** Live microphone + audio/WAV upload, Silence & Invalid Audio guards, **Simulate Inverter/Wind Noise** + **80 Hz Noise Filter** toggle, side-by-side **Baseline vs Customized** comparison, separate raw automatic transcript vs editable correction, and JiWER WER / critical token scoring.
+1. **ASR Playground:** Live microphone + audio/WAV upload, Silence & Invalid Audio guards, **Simulate Inverter/Wind Noise** + **80 Hz Noise Filter** toggle, **Export WAV & Manifest CSV** (`recording_manifest_template.csv` schema), side-by-side **Baseline vs Customized** comparison, separate raw automatic transcript vs editable correction, and JiWER WER / critical token scoring.
 2. **TTS & Normalization Playground:** Arbitrary unseen text + `T01`–`T12` & `N01`–`N18` quick loaders, live normalized spoken text & IPA preview, streaming chunked playback, instant `Stop / Cancel`, speed control, and 24 kHz WAV export.
-3. **Push-to-Talk Two-Turn Mock Agent:** Offline speech -> ASR -> user confirmation/edit -> deterministic local `LocalMockAgent` (`data/mock_agent/scenarios.json`) -> normalized Kokoro TTS streaming response with session history and cancelation.
+3. **Push-to-Talk Two-Turn Mock Agent:** Offline speech (Push-to-Talk mic or direct WAV upload) -> ASR -> user confirmation/edit -> deterministic local `LocalMockAgent` (`data/mock_agent/scenarios.json`) -> normalized Kokoro TTS streaming response with session history and cancelation.
 
 ---
 
@@ -87,10 +87,11 @@ Datasets: `openslr/librispeech_asr` (`CC-BY-4.0`), `DTU54DL/common-accent` (`MIT
 | **Overall WER (24 clips, 370 words)** | **11.08%** | **9.73% → 9.19%** | **8.11% → 8.38%** |
 
 ### 2. Engine Latency, TTS & Resource Measurements ([evaluation/benchmark.json](evaluation/benchmark.json))
-- **TTS (`Kokoro-82M-v1.0-ONNX` `q8f16`):** Cold start `709 ms`, warm median first audio `1,940 ms` (`P95: 4,302 ms`), warm median total synthesis `3,817 ms` (`P95: 5,319 ms`), dynamic technical normalization checks `30 / 30` passed.
-- **ASR (`Xenova/whisper-base.en` `q8`):** Cold start `311 ms`, warm median latency `468 ms` (`P95: 518 ms`) on `7,025 ms` median audio -> **`0.067` RTF**.
+- **TTS (`Kokoro-82M-v1.0-ONNX` `q8f16`):** Cold start `739 ms`, warm median first audio `1,909 ms` (`P95: 4,346 ms`), warm median total synthesis `3,842 ms` (`P95: 5,355 ms`), dynamic technical normalization checks `30 / 30` passed.
+- **ASR (`Xenova/whisper-base.en` `q8`):** Cold start `344 ms`, warm median latency `539 ms` (`P95: 669 ms`) on `7,025 ms` median audio -> **`0.077` RTF**.
+- **Clean & 60 Hz Inverter-Hum/Wind Noisy Technical Consistency ([evaluation/baseline_vs_custom.json](evaluation/baseline_vs_custom.json)):** `91.67%` average critical technical token preservation across `T01`–`T12` under both clean and simulated 60 Hz hum + wind noise.
 - **Silence Guard:** Rejects 2s zero audio (`isSilence = true`, 0 hallucinated tokens).
-- **Sequential Node RSS Deltas:** TTS phase `302.5 MB`, ASR phase `1,229.7 MB` (process total delta when holding both un-disposed engines: `1,503.4 MB`).
+- **Sequential Node RSS Deltas (`enableCpuMemArena=false`):** TTS phase `115.7 MB` (`<500 MB`), initial Whisper `base.en` load `238.6 MB` (`<500 MB`), multi-run Node ASR phase `1,232.1 MB` across 48 consecutive inferences. Browser `JS Heap Used`: `20.4 MB`.
 
 ---
 

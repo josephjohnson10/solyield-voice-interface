@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Mic, Square, Send, RotateCcw, VolumeX } from 'lucide-react';
+import { Mic, Square, Send, RotateCcw, VolumeX, Upload } from 'lucide-react';
 import {
   LocalMockAgent,
   MOCK_SCENARIOS,
@@ -7,7 +7,7 @@ import {
   type DomainName,
 } from '@solyield/voice-core';
 import type { WebVoiceEngine } from '../engine/WebVoiceEngine.js';
-import { MicrophoneRecorder } from '../engine/audioUtils.js';
+import { decodeAudioFileToMono16k, MicrophoneRecorder } from '../engine/audioUtils.js';
 
 interface ChatTurn {
   id: string;
@@ -45,6 +45,46 @@ export const MockAgentChat: React.FC<MockAgentChatProps> = ({
   const [history, setHistory] = useState<ChatTurn[]>([]);
 
   const recorderRef = useRef<MicrophoneRecorder | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const transcribeSamples = async (samples: Float32Array, sampleRate: number) => {
+    setIsBusy(true);
+    setStatus('Transcribing offline with local Whisper...');
+    try {
+      const res = await engine.transcribe(samples, sampleRate, {
+        asrPackId,
+        context: { domain, protectedTerms: ['PV', 'MPPT', 'kWh', 'kW', 'DC', 'AC', 'BESS', 'SOC'] },
+        applyDomainAdaptation: true,
+      });
+      if (res.isSilence) {
+        setStatus('No speech detected — please speak closer to the microphone or upload clear speech.');
+        setRawTranscript('');
+      } else {
+        setRawTranscript(res.rawText);
+        setEditableDraft(res.customText);
+        setStatus(`Transcribed in ${res.latencyMs} ms — review/confirm before sending`);
+      }
+    } catch (err: any) {
+      setError(err?.message ?? 'Transcription failed.');
+      setStatus('Error during transcription');
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    try {
+      const { samples, sampleRate } = await decodeAudioFileToMono16k(file);
+      await transcribeSamples(samples, sampleRate);
+    } catch (err: any) {
+      setError(`Could not decode audio file "${file.name}": ${err?.message ?? String(err)}`);
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   useEffect(() => {
     if (handoffText) {
@@ -68,28 +108,12 @@ export const MockAgentChat: React.FC<MockAgentChatProps> = ({
       }
     } else {
       setIsRecording(false);
-      setIsBusy(true);
-      setStatus('Transcribing offline with local Whisper...');
       try {
         const { samples, sampleRate } = await recorderRef.current!.stop();
-        const res = await engine.transcribe(samples, sampleRate, {
-          asrPackId,
-          context: { domain, protectedTerms: ['PV', 'MPPT', 'kWh', 'kW', 'DC', 'AC', 'BESS', 'SOC'] },
-          applyDomainAdaptation: true,
-        });
-        if (res.isSilence) {
-          setStatus('No speech detected — please speak closer to the microphone.');
-          setRawTranscript('');
-        } else {
-          setRawTranscript(res.rawText);
-          setEditableDraft(res.customText);
-          setStatus(`Transcribed in ${res.latencyMs} ms — review/confirm before sending`);
-        }
+        await transcribeSamples(samples, sampleRate);
       } catch (err: any) {
-        setError(err?.message ?? 'Transcription failed.');
+        setError(err?.message ?? 'Microphone processing failed.');
         setStatus('Error during transcription');
-      } finally {
-        setIsBusy(false);
       }
     }
   };
@@ -241,6 +265,22 @@ export const MockAgentChat: React.FC<MockAgentChatProps> = ({
             {isRecording ? <Square size={15} /> : <Mic size={15} />}
             {isRecording ? 'Stop Recording' : 'Push to Talk (Speak)'}
           </button>
+
+          <button
+            className="btn"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isRecording || isBusy}
+          >
+            <Upload size={15} />
+            Upload Audio (WAV)
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="audio/*,.wav"
+            style={{ display: 'none' }}
+            onChange={handleFileUpload}
+          />
 
           <button className="btn btn-danger" onClick={() => engine.cancel()}>
             <VolumeX size={15} />
